@@ -19,7 +19,7 @@ import Boot from './Boot.astro';
     <img class="avatar" src="/images/profile.png" alt="Youngjae Cho" width="112" height="112" />
     <div class="eyebrow">ML Research Engineer</div>
     <h1>Youngjae Cho</h1>
-    <p class="thesis">I design learning methods for <b>noisy, scarce, and shifting supervision</b> — and ship them to production.</p>
+    <p class="thesis">I design learning methods for <b><span><button type="button" data-signal="noisy">noisy</button>,</span> <span><button type="button" data-signal="scarce">scarce</button>,</span> and <button type="button" data-signal="shifting">shifting</button> supervision</b> — and ship them to production.</p>
     <p class="lede">First- or co-first-author work at <b>NeurIPS 2026</b> (accepted), <b>ICML 2023</b>, and <b>AAAI 2024</b> — from robust learning to MLLM post-training.</p>
     <p class="affil">ML Research Engineer @ <a href="https://pyler.tech/">Pyler</a> &nbsp;·&nbsp; ex-Aiv &nbsp;·&nbsp; M.S./B.S. <a href="https://www.kaist.ac.kr/">KAIST</a></p>
     <div class="links">
@@ -38,7 +38,6 @@ import Boot from './Boot.astro';
   <canvas class="field" data-fit="center" aria-hidden="true"></canvas>
   <div class="magi-panel-in">
     <Magi />
-    <p class="magi-hint">Select a node</p>
   </div>
 </section>
 
@@ -58,6 +57,20 @@ import Boot from './Boot.astro';
     const centred = cv.dataset.fit === 'center';
     let W = 0, H = 0, DPR = 1, cx = 0, cy = 0, SC = 1;
     let trail: number[][] = [];
+    let signal = '', since = 0;
+    const inputs = cv.parentElement!.querySelectorAll<HTMLButtonElement>('[data-signal]');
+    const select = (mode: string) => {
+      signal = mode;
+      since = performance.now();
+      trail = [];
+      inputs.forEach(button => button.toggleAttribute('data-active', button.dataset.signal === mode));
+    };
+    if (!reduce) inputs.forEach(button => {
+      const play = () => select(button.dataset.signal!);
+      button.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') play(); });
+      button.addEventListener('click', play);
+    });
+    else inputs.forEach(button => { button.disabled = true; });
 
     function resize() {
       const r = cv.parentElement!.getBoundingClientRect();
@@ -68,7 +81,7 @@ import Boot from './Boot.astro';
       ctx!.setTransform(DPR, 0, 0, DPR, 0, 0);
       cx = W * (centred ? 0.5 : 0.74);
       cy = H * (centred ? 0.5 : 0.46);
-      SC = centred ? Math.max(W, H) / 620 : 1;
+      SC = centred ? Math.max(W, H) / 620 : Math.min(1, W / 880, H / 590);
     }
 
     // Radar grid: concentric rings plus radial spokes, drawn thin in structural
@@ -166,8 +179,65 @@ import Boot from './Boot.astro';
       ctx!.stroke();
     }
 
+    // A short perturbation of the same plot. Each path settles before the
+    // idle spiral resumes, with its own centre and no connecting jump.
+    function experiment(age: number) {
+      const u = Math.min(1, age / 2100);
+      const ease = (v: number) => {
+        const p = Math.max(0, Math.min(1, v));
+        return p * p * (3 - 2 * p);
+      };
+      const baseX = cx, baseY = cy;
+      const shift = (v: number) => ease((v - .16) * 9) - ease((v - .52) * 9);
+      if (signal === 'shifting') {
+        cx += 112 * SC * shift(u);
+        cy -= 81 * SC * shift(u);
+      }
+      ctx!.save();
+      if (signal === 'scarce') ctx!.globalAlpha = .12 + .88 * ease((u - .18) / .62);
+      rings(age);
+      ctx!.restore();
+      cx = baseX; cy = baseY;
+      const samples = [[-149,86],[-98,-112],[145,67]];
+      if (signal === 'scarce') samples.forEach(([x,y], i) => {
+        const pulse = Math.max(0, (u - i * .24) * 3);
+        ctx!.beginPath(); ctx!.arc(cx+x*SC,cy+y*SC,4,0,2*Math.PI);
+        ctx!.fillStyle = '#ffbd45'; ctx!.fill();
+        if (pulse >= 1) return;
+        ctx!.beginPath(); ctx!.arc(cx+x*SC,cy+y*SC,8+110*pulse*SC,0,2*Math.PI);
+        ctx!.strokeStyle = 'rgba(119,227,208,' + (1-pulse) + ')'; ctx!.stroke();
+      });
+      function point(p: number) {
+        const m = 1 - p;
+        if (signal === 'scarce') {
+          const k = Math.min(2, Math.floor(3*p));
+          const [x,y] = samples[k], [tx,ty] = samples[k+1] ?? [0,0], f = ease(3*p-k);
+          return [x+(tx-x)*f, y+(ty-y)*f];
+        }
+        if (signal === 'shifting') {
+          const follow = shift(p-.17);
+          return [112*follow-190*m*m, -81*follow+124*m*m];
+        }
+        return [m*(172*m+48*Math.sin(p*28)+31*Math.sin(p*122)),
+                m*(-124*m+60*Math.cos(p*31)+32*Math.cos(p*153))];
+      }
+      ctx!.beginPath();
+      for (let k = 0; k <= 110; k++) {
+        const [x,y] = point(u*k/110);
+        ctx!.lineTo(cx+x*SC,cy+y*SC);
+      }
+      ctx!.lineWidth = 1.8; ctx!.strokeStyle = '#ff632b'; ctx!.stroke();
+      const [x,y] = point(u);
+      target(cx+x*SC,cy+y*SC);
+    }
+
     function draw(t: number) {
       ctx!.clearRect(0, 0, W, H);
+      if (signal) {
+        const age = Math.max(0, performance.now()-since);
+        if (age < 2850) { experiment(age); return; }
+        select('');
+      }
       rings(t);
       const period = 15000;
       const ph = (t % period) / period;

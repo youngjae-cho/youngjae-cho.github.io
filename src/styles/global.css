@@ -56,14 +56,6 @@
   --gold:#ffb000;         /* award / emphasis */
   --nominal:#00e83c;      /* structural green — grids, lines, OK states */
   --nominal-dim:rgba(0,232,60,.34);
-  /* A plate under the pointer. Deliberately NOT --nominal: that one is a status
-     the console reports, and it is also the colour of the lines that run behind
-     the plates, so a plate wearing it swallows its own connector. Picked for
-     luminance rather than hue — 0.241 against --accent's 0.244, so hovering
-     changes what a plate IS without changing how much of the panel it weighs.
-     --nominal and --gold both sit near 0.52 and make the hovered plate the
-     heaviest object on screen, which reads as an alert rather than a pointer. */
-  --armed:#0f9c2e;
   --alert:#ff1d0d;
   --punch:#000000;        /* text punched out of a filled plate */
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Roboto,sans-serif;
@@ -254,31 +246,6 @@ body:not(.no-nav) [id]{scroll-margin-top:calc(var(--nav-h) + 18px)}
 }
 .intro-panel-in{position:relative;z-index:2;width:100%;max-width:var(--maxw);margin:0 auto;padding:0 28px}
 
-/* --- panel two: the way in --- */
-.magi-panel{padding:104px 28px 112px;align-items:center}
-/* A vignette rather than the intro's one-way fade — the console sits centred,
-   so the field has to fall off in every direction. */
-.magi-panel::after{
-  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 48%,transparent 24%,rgba(0,0,0,.62) 68%,var(--paper) 100%);
-}
-.magi-panel-in{position:relative;z-index:2;width:100%;max-width:680px}
-.magi-hint{
-  margin:26px 0 0;text-align:center;font-family:var(--mono);
-  font-size:.66rem;letter-spacing:.28em;text-transform:uppercase;color:var(--ink-3);
-}
-/* The console is the whole panel here, so its type steps up with it. Held
-   above the 560px breakpoint so the small-screen shrink further down still
-   wins — .magi-panel .p-fn would otherwise out-specify the bare .p-fn
-   inside that media query. */
-@media(min-width:561px){
-  .magi-panel .magi-bar{font-size:.68rem}
-  .magi-panel .p-id{font-size:.62rem}
-  .magi-panel .p-fn{font-size:1.7rem}
-  .magi-panel .p-sub{font-size:.62rem}
-  .magi-panel .magi-core{font-size:.92rem}
-}
-
 /* --- the cue that says there is a second panel --- */
 .panel-cue{
   position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:2;
@@ -313,6 +280,16 @@ body:not(.no-nav) [id]{scroll-margin-top:calc(var(--nav-h) + 18px)}
   border-left:2px solid var(--nominal-dim);padding-left:14px;
 }
 .thesis b{color:var(--accent);font-weight:650}
+.thesis span{white-space:nowrap}
+.thesis button{
+  font:inherit;letter-spacing:inherit;color:inherit;background:none;
+  padding:0;border:0;border-radius:0;
+}
+@media(prefers-reduced-motion:no-preference){
+  .thesis button{cursor:pointer;text-decoration:underline dotted;text-underline-offset:.22em}
+  .thesis button:is([data-active],:focus-visible){color:var(--paper);background:var(--accent-ink);text-decoration:none}
+  .intro-panel:has([data-active]) .field{opacity:1}
+}
 .lede{margin-top:clamp(12px,2vh,18px);max-width:58ch;color:var(--readout);font-family:var(--mono);font-size:.875rem;line-height:1.75;letter-spacing:-.02em}
 .lede b{color:var(--accent-ink);font-weight:650}
 .affil{margin-top:clamp(12px,2vh,18px);font-family:var(--mono);font-size:.78rem;color:var(--ink-2);letter-spacing:.02em}
@@ -330,10 +307,7 @@ body:not(.no-nav) [id]{scroll-margin-top:calc(var(--nav-h) + 18px)}
 .links a:hover{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft)}
 .links a .dot{width:5px;height:5px;background:var(--accent);flex:none}
 
-/* ===== MAGI triptych — raked plates, text punched out of filled colour =====
-   Mono identifiers sit above a ruled division; the larger condensed function
-   names read as instrument labels. The rules keep their dot gradient. */
-.magi{font-family:var(--mono);background:var(--paper);padding:2px 0 0}
+/* Header shared by the homepage and interior sections. */
 .magi-bar{
   display:flex;align-items:center;gap:12px;margin-bottom:14px;
   font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;
@@ -351,411 +325,10 @@ body:not(.no-nav) [id]{scroll-margin-top:calc(var(--nav-h) + 18px)}
 }
 .magi-word{color:var(--nominal);font-weight:700;letter-spacing:.42em}
 
-/* Triangle by ARRANGEMENT, not by drawn edges: one plate at the top point, two
-   below holding the MAGI wordmark between them. Corners are raked with
-   clip-path rather than skewX, so plates angle but lettering stays level. */
-.magi-tri{
-  position:relative;
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  /* Both gaps are structural, not spacing: the row gap is the band the two
-     diagonals cross, the column gap is the channel the third link runs through.
-     Tighten either and the links vanish under the plates. */
-  gap:44px 38px;
-  align-items:stretch;
-}
-/* Links sit under the plates; the plates mask their overshoot. */
-/* Solid, deliberately: dotting these turned the connectors into scattered
-   points and the figure stopped reading as linked at all. The dot treatment
-   belongs on type and rules, where the run is dense enough to still read as
-   one mark; a 30px diagonal is not. */
-.magi-edges{
-  position:absolute;inset:0;width:100%;height:100%;z-index:0;
-  stroke:var(--nominal);stroke-width:1.3;opacity:.85;
-}
-/* All three plates are identical in treatment — peers, not a hierarchy. */
-/* The fill is a token so hover can move it rather than just brighten it.
-   .plate.mc-sel still overrides outright and is declared later, so the selected
-   state during the cut wins over the pointer. */
-.plate{
-  position:relative;z-index:1;   /* above the links, so it masks their ends */
-  padding:11px 15px 13px;display:flex;flex-direction:column;gap:1px;
-  --plate:var(--accent);
-  background:var(--plate);
-  transition:background .18s;
-}
-.plate .p-id{color:rgba(0,0,0,.82)}
-.plate .p-fn{color:var(--punch)}
-.plate .p-sub{color:rgba(0,0,0,.74)}
-/* An inset follows each plate's existing rake. SVG keeps the hairline at one
-   pixel as the three plates change width; it never intercepts a link click. */
-.p-frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--punch);stroke-width:1;opacity:.52}
-/* Green, but not the console's green. This was amber first, on the argument
-   that green is load-bearing here — it is what the console says when things are
-   fine, and a hovered plate is navigation, not status. Rendered side by side
-   that argument survived and the colour did not: --gold takes the plate from
-   luminance 0.244 to 0.523, so the plate under the pointer becomes the heaviest
-   thing in the triptych and reads as an alarm rather than as a cursor. --nominal
-   is worse on the same count, and it is also the colour of the connector lines,
-   which vanish where they cross it.
-   --armed is the resting red's own luminance in a different hue, so hover moves
-   the colour and nothing else, and the connector stays visible across it. Three
-   states, still distinct: accent at rest, green armed, alert committed. */
-.plate:hover,.plate:focus-visible{--plate:var(--armed)}
-/* The id line carries the outbound mark at its far edge — same glyph on all
-   three, so making them links doesn't disturb the equal mass. */
-.p-id{
-  font-size:.58rem;letter-spacing:.14em;font-weight:700;
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  border-bottom:1px solid rgba(0,0,0,.65);padding-bottom:4px;margin-bottom:5px;
-}
-.p-meta{display:flex;align-items:center;gap:7px;flex:none}
-.p-unit{background:var(--punch);color:var(--plate);padding:1px 3px;font-size:.6rem;line-height:1.3;letter-spacing:.02em;font-variant-numeric:tabular-nums}
-.p-out{letter-spacing:0;opacity:.5}
-.plate:hover .p-out{opacity:.85}
-.p-fn{
-  font-family:var(--display);
-  font-size:1.5rem;font-weight:800;letter-spacing:.055em;text-transform:uppercase;line-height:1;
-}
-.p-sub{font-size:.58rem;letter-spacing:.03em;line-height:1.45;margin-top:3px}
-
-/* Top point: centred over the pair. Kept narrow — at full width it stopped
-   being a vertex and started being a banner over the other two. */
-.plate.p-top{
-  grid-column:1 / -1;justify-self:center;width:min(100%,54%);
-  clip-path:polygon(6% 0,94% 0,100% 100%,0 100%);
-  padding-left:30px;padding-right:30px;
-}
-/* Lower points: each rakes its INNER edge toward the centre, so the pair leans
-   in on the wordmark instead of sitting as two parallel bricks. */
-.plate.p-left{
-  grid-column:1 / 2;
-  clip-path:polygon(0 0,100% 0,90% 100%,0 100%);
-  padding-right:34px;
-}
-.plate.p-right{
-  grid-column:2 / 3;
-  clip-path:polygon(0 0,100% 0,100% 100%,10% 100%);
-  padding-left:34px;
-}
-/* The wordmark sits at the centre of the figure, above the links, with the
-   page ground behind it so the links read as passing behind rather than
-   colliding with it. */
-/* The centre of the figure, and the fourth destination.
-   It reads as the wordmark it has always been until you approach it, which is
-   how an A.T. field behaves: invisible until something pushes on it. The
-   hexagon is therefore held at .3 — enough that the node is visibly a target
-   on a touch screen where there is no hover to reveal it, faint enough that it
-   is a mark on the console rather than a fourth button competing with three
-   plates. Amber throughout, because the field and the page behind it are amber
-   and the work is red; the colour is the map. */
-.magi-core{
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;
-  font-size:.82rem;font-weight:800;letter-spacing:.3em;
-  color:var(--nominal);white-space:nowrap;
-  /* No background here: the SVG below carries it. A background on the box is a
-     RECTANGLE, and a rectangle wide enough to hold this wordmark cut visible
-     square notches out of the three connector lines it sits on top of. */
-  background:transparent;padding:5px 17px;
-}
-.core-hex{position:absolute;inset:0;width:100%;height:100%}
-/* Fill and stroke are separated on purpose. Fading the element would fade the
-   black with it and let the connector lines run straight through the
-   lettering, so only the outline reacts. */
-.core-hex polygon{
-  fill:var(--paper);stroke:var(--gold);stroke-width:1;
-  stroke-opacity:.35;transition:stroke-opacity .2s;
-}
-.magi-core span{position:relative}
-/* The hexagon is about 30px tall on a phone, which is under any sane minimum
-   for something you tap. This grows the hit area without moving a pixel of the
-   mark — and stays well inside the 30px row gap, so it never steals a tap
-   meant for a plate. */
-.magi-core::after{content:"";position:absolute;inset:-11px -8px}
-.magi-core:hover .core-hex polygon,
-.magi-core:focus-visible .core-hex polygon{stroke-opacity:1}
-.magi-core:hover span,.magi-core:focus-visible span{color:var(--gold)}
-
-/* ===== the field cut ===== */
-/* The work is deliberated and stamped; this is a wall that shows itself and
-   comes down. Ground and wipe are the cut's own keyframes reused — the two
-   transitions are the same event structure, and only the middle differs. */
-.at-cut{position:fixed;inset:0;z-index:950;pointer-events:none;visibility:hidden}
-.at-cut[data-run]{visibility:visible;pointer-events:all;animation:mc-ground .82s steps(1,end) forwards}
-.at-hex{
-  position:absolute;inset:0;width:100%;height:100%;
-  fill:none;stroke:var(--gold);
-  opacity:0;transform-origin:50% 50%;
-}
-/* The mesh is drawn in a 100-unit box scaled to the viewport, so a stroke-width
-   in those units would come out ~9px on a laptop. non-scaling-stroke keeps the
-   line 1px whatever the field is scaled to — including mid-animation, when it
-   is at 2.4x. */
-.at-hex polygon{vector-effect:non-scaling-stroke;stroke-width:1}
-/* The field forms and holds — that is the wall going up. Scale is the whole
-   motion and it means something now the rings are concentric: closing in IS the
-   field asserting itself. The lattice this replaced needed rotation bolted on to
-   read as moving at all, because a tiling looks the same at every size; measured
-   then, the frames at 120ms, 175ms and 205ms were identical.
-   There were two sets for a while, the second turned 22.5° so its vertices sat
-   on the other's edges. Rendered side by side that turn does not read as
-   octagons at all — the corners of one land in the flats of the next and the
-   whole thing rounds off into a spirograph, which is the lattice problem
-   wearing a different hat. Growth rings share an orientation; the density that
-   turn was buying is bought instead by halving the gap in ONE set. */
-.at-cut[data-run] .at-hex{animation:at-form .82s steps(1,end) forwards}
-@keyframes at-form{
-  0%,5%{opacity:0;transform:scale(2.6)}
-  6%,12%{opacity:.4;transform:scale(1.9)}
-  13%,19%{opacity:.72;transform:scale(1.42)}
-  20%,26%{opacity:1;transform:scale(1.08)}
-  27%,33%{opacity:1;transform:scale(1)}      /* the wall is up */
-  34%,48%{opacity:1;transform:scale(1.05)}
-  49%,70%{opacity:1;transform:scale(1.14)}
-  71%,100%{opacity:1;transform:scale(1.26)}
-}
-/* The strike, on the centre, one beat before the first ring lets go. One point,
-   no starburst: eight lances used to be driven out of here, and they arrived as
-   a second figure laid over the rings at the exact moment the rings became the
-   thing to watch — pulling the eye outward along the spikes while the tear they
-   were meant to explain opens inward. */
-.at-hit{
-  position:absolute;inset:0;width:100%;height:100%;
-  fill:none;stroke:none;opacity:0;
-  transform-box:view-box;transform-origin:50% 50%;
-}
-.at-hit .at-core{fill:#fff}
-.at-cut[data-run] .at-hit{animation:at-strike .82s steps(1,end) forwards}
-/* Carries the whole strike now the lances are gone, so it travels further than
-   it did as their hub — out to 2.6x rather than 2.4x, and from a 3-unit octagon
-   rather than 2.4. Out at 39%, the frame the first ring gives: the flash ends as
-   the tear starts, which is the causal order, and it also gets the core off the
-   screen before it grows past the label. Held dim and large it did not read as
-   light — a half-opacity white octagon is a grey solid, and the label's own
-   black plate cut a rectangular notch out of it, the same artifact the core
-   node's background used to cut in the connector lines. */
-@keyframes at-strike{
-  0%,29%{opacity:0;transform:scale(.2)}
-  30%,32%{opacity:1;transform:scale(.6)}    /* contact */
-  33%,36%{opacity:.9;transform:scale(1.2)}  /* driven through */
-  37%,38%{opacity:.35;transform:scale(1.8)}
-  39%,100%{opacity:0;transform:scale(2.6)}
-}
-
-/* And it gives from the INSIDE OUT, one ring at a time.
-   The field used to vanish all at once, which reads as switched off rather than
-   as breached — nothing was opened, the picture simply stopped. Staggering the
-   departure by ring index means the centre clears first and the gap widens
-   outward, so what the collapse leaves behind is a way through. The verdict
-   lands in the hole it makes.
-   A ring does not simply switch off either: it whitens for one frame and is
-   thrown outward as it goes, so the field reads as torn apart from the point of
-   contact rather than faded down. transform-box:view-box puts every ring's
-   origin on the shared centre — the default box origin would blow each one
-   apart about itself. */
-.at-cut[data-run] .at-hex polygon{
-  transform-box:view-box;transform-origin:50% 50%;
-  animation:at-give .82s steps(1,end) forwards;
-  /* Per RING, not per polygon — halved when the ring count doubled, so the tear
-     still crosses the field in the same ~250ms. Tied to the count it staggers:
-     at 13ms the outermost of 38 would start 481ms in and give at 817ms, two
-     frames before the overlay is gone. */
-  animation-delay:calc(var(--i,0) * 7ms);
-}
-@keyframes at-give{
-  0%,38%{opacity:1;transform:scale(1)}
-  39%,40%{opacity:1;transform:scale(1.05);stroke:#fff}  /* the frame it gives */
-  41%,100%{opacity:0;transform:scale(1.34)}
-}
-.at-readout{
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  font-family:var(--mono);display:flex;flex-direction:column;align-items:center;gap:14px;
-  white-space:nowrap;opacity:0;
-}
-/* Lives here because this is now its only consumer. It was defined over in the
-   .magi-cut block and got deleted with the markup it belonged to, while this
-   line kept referring to it — so the field cut lost its label AND its 中和
-   stamp, which sits inside the readout and was being hidden by the parent's
-   opacity:0 despite running its own animation perfectly. A dangling
-   @keyframes reference is silent: the animation simply does not apply. */
-@keyframes mc-show{0%,5%{opacity:0}6%,78%{opacity:1}79%,100%{opacity:0}}
-.at-cut[data-run] .at-readout{animation:mc-show .82s steps(1,end) forwards}
-/* Each line carries its own black rather than the readout carrying one big
-   radial. The radial was a hole punched in the middle of the field for the
-   whole 820ms — it blacked out the exact centre, which is where the strike
-   lands and the only part of this worth watching. */
-.at-readout .mc-lbl{background:var(--paper);padding:4px 13px}
-.at-stamp{display:flex;align-items:center;gap:15px;opacity:0}
-/* Lands at 42%, one beat after the innermost ring goes — so it appears IN the
-   opening rather than on top of an intact wall. Not at 26% like the other cut,
-   where it would be stamping a verdict on a barrier that is still holding. */
-.at-cut[data-run] .at-stamp{animation:at-stamp-in .82s steps(1,end) forwards}
-@keyframes at-stamp-in{
-  0%,41%{opacity:0;transform:scale(1.5)}
-  42%,47%{opacity:1;transform:scale(1.14)}
-  48%,100%{opacity:1;transform:scale(1)}
-}
-.at-stamp b{
-  font-family:var(--jp);font-size:1.9rem;line-height:1;color:var(--gold);
-  letter-spacing:.08em;font-weight:800;border:2px solid var(--gold);padding:6px 12px 8px;
-  background:var(--paper);
-}
-.at-stamp em{
-  font-style:normal;font-size:.64rem;letter-spacing:.3em;text-transform:uppercase;
-  color:var(--nominal);background:var(--paper);padding:4px 9px;
-}
-/* The node goes amber for the first beat, the way a plate goes to alert. */
-.magi-core.mc-sel span{color:var(--gold)}
-.magi-core.mc-sel .core-hex{opacity:1}
-@media(prefers-reduced-motion:reduce){
-  .at-cut,.at-cut[data-run]{display:none}
-  .magi-core.mc-sel span{color:var(--nominal)}
-}
-
-/* Narrow screens keep the triangle — it's the whole point of the panel, and a
-   stacked column is just three bricks. Shrink instead: drop the sub-lines
-   (the reference plates carry names only anyway), tighten the type and the
-   gaps. The link coordinates are fractions, so they follow on their own. */
 @media(max-width:560px){
-  .magi-tri{gap:30px 22px}
-  .plate{padding:8px 10px 9px}
-  .plate.p-top{width:min(100%,62%);padding-left:20px;padding-right:20px}
-  .plate.p-left{padding-right:18px}
-  .plate.p-right{padding-left:22px}
-  .p-sub{display:none}
-  .p-id{font-size:.5625rem;letter-spacing:.06em;gap:5px;padding-bottom:3px;margin-bottom:4px}
-  .p-meta{gap:4px}
-  .p-unit{font-size:.5625rem;padding:1px 2px}
-  .p-fn{font-size:1.125rem;letter-spacing:.025em}
-  /* Wider than the old rectangle needed. A hexagon's straight edge is only the
-     middle 82% of its box — the points eat the rest — so 7px of padding left
-     the wordmark 2.5px from a sloping corner. Measured: 36.7px of text in a
-     41.6px flat band. */
-  .magi-core{font-size:.66rem;letter-spacing:.22em;padding:5px 13px}
-  .magi-edges{stroke-width:1.1}
   .magi-bar{gap:8px;font-size:.58rem}
   .magi-clock{letter-spacing:.06em}
 }
-@media(max-width:360px){.plate .p-out{display:none}}
-
-/* ===== the cut ===== */
-/* Everything is steps() on purpose. An ease reads as a web page transitioning;
-   the reference cuts. 780ms total and the numbers below are percentages of it:
-   flash at 5%, black at 10%, the units deliberate 18-44%, the verdict lands at
-   53%, wipe closes at 87%.
-
-   The previous cut was measured before it was rewritten — stepped at 20ms and
-   diffed frame to frame — and two things came out of that:
-   300-440ms was a static hold on a 可決 stamp occupying about 3% of the frame,
-   which is what "dead" actually meant; and the three bars that filled 451-715ms
-   (a THIRD of the cut) were 3px and 8px lines registering barely above noise.
-   The bars are gone rather than thickened: they carried no information, and a
-   bigger decoration is still a decoration. What replaced them is the beat that
-   was missing all along — the MAGI deliberating, which is the one thing the
-   console has been claiming ("3/3 Approved") and never showing.
-   Holding a frame is now fine. Holding an EMPTY frame is not: the verdict fills
-   about a third of the screen where the old stamp filled a thirtieth. */
-.magi-cut{position:fixed;inset:0;z-index:950;pointer-events:none;visibility:hidden}
-.magi-cut[data-run]{visibility:visible;pointer-events:all;animation:mc-ground .78s steps(1,end) forwards}
-/* Solid black, not .97. The old value let the destination page show through at
-   3% for the whole cut, which muddied every frame of it for no gain. */
-/* Two steps, no colour. There was a full-field alert-red frame here and it is
-   gone: even at .55 it was by far the loudest thing on the site, and what it
-   bought was one frame of red. The shutter closing in two beats is the opening
-   — the plate under the cursor going to alert at 0ms is the only colour the
-   seizure needs. */
-@keyframes mc-ground{
-  0%{background:rgba(0,0,0,0)}
-  5%{background:rgba(0,0,0,.5)}
-  10%{background:#000}
-  100%{background:#000}
-}
-
-/* The deliberation. Same readout form as the boot — see .rdo — because they are
-   the same object: a console reporting three units one beat at a time. */
-/* Shared by both cuts' headers — the deliberation's and the field's. */
-.mc-lbl{font-size:.64rem;letter-spacing:.34em;text-transform:uppercase;color:var(--ink-3)}
-.mc-delib{
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:min(460px,80vw);opacity:0;
-}
-.magi-cut[data-run] .mc-delib{animation:mc-delib .78s steps(1,end) forwards}
-@keyframes mc-delib{0%,14%{opacity:0}15%,51%{opacity:1}52%,100%{opacity:0}}
-.mc-unit,.mc-tally{opacity:0}
-.magi-cut[data-run] .mc-unit,
-.magi-cut[data-run] .mc-tally{animation:mc-line .78s steps(1,end) var(--d,0s) forwards}
-@keyframes mc-line{0%{opacity:0}1%,100%{opacity:1}}
-/* Each unit sits at DELIBERATING, then flips. The two words are stacked in one
-   grid cell so the dotted leader does not jump when the shorter one replaces
-   the longer. The flip is 12% of the run after that row's own --d. */
-.mc-st{display:grid;justify-items:end}
-.mc-st > *{grid-area:1/1}
-.mc-st em{font-style:normal;color:var(--ink-3);white-space:nowrap}
-.magi-cut[data-run] .mc-st em{animation:mc-pend .78s steps(1,end) var(--d,0s) forwards}
-.magi-cut[data-run] .mc-st b{animation:mc-appr .78s steps(1,end) var(--d,0s) forwards}
-@keyframes mc-pend{0%{opacity:0}1%{opacity:1}12%,100%{opacity:0}}
-@keyframes mc-appr{0%,11%{opacity:0}12%,100%{opacity:1}}
-.mc-tally{color:var(--gold);font-weight:700;letter-spacing:.3em;margin-top:5px}
-/* The unit you actually picked. The cut does not name the destination — it
-   names which of the three answered for it. */
-.mc-unit.mc-on i{color:var(--gold)}
-
-/* The verdict. Over-size on landing, raked by the same --skew every plate on
-   this site is cut with, and sized in vw so it fills the frame rather than
-   sitting in the middle of it. */
-.mc-verdict{
-  position:absolute;left:50%;top:50%;opacity:0;
-  transform:translate(-50%,-50%) rotate(var(--skew)) scale(1.7);
-}
-.magi-cut[data-run] .mc-verdict{animation:mc-verdict .78s steps(1,end) forwards}
-@keyframes mc-verdict{
-  0%,52%{opacity:0;transform:translate(-50%,-50%) rotate(var(--skew)) scale(1.7)}
-  53%,55%{opacity:1;transform:translate(-50%,-50%) rotate(var(--skew)) scale(1.18)}
-  56%,100%{opacity:1;transform:translate(-50%,-50%) rotate(var(--skew)) scale(1)}
-}
-/* The one place on the site with Japanese type, so the one place that gets a
-   Japanese face rather than whatever the platform hands a stray kanji. Border
-   and padding are in em so the seal scales with the glyph instead of turning
-   into a hairline around a 200px character. */
-.mc-verdict b{
-  font-family:var(--jp);font-size:clamp(3.2rem,17vw,13rem);font-weight:800;
-  line-height:1;color:var(--alert);letter-spacing:.04em;display:block;
-  border:.055em solid var(--alert);padding:.05em .1em .09em;
-}
-/* Closes bottom-up onto pure black, so the next page paints behind it. */
-.mc-wipe{position:absolute;inset:0;background:var(--paper);transform:scaleY(0);transform-origin:50% 100%}
-/* Both cuts. The field cut carries a .mc-wipe of its own and this selector
-   named only the other one, so it never closed: at 700ms the page was still
-   readable through the ground, and the destination painted in over a 97% black
-   instead of a solid one. Caught by stepping the animation frame by frame —
-   nothing about the finished transition looks wrong at speed. */
-/* Each cut times its own wipe: the field cut still runs .82s, the deliberation
-   cut is .78s now. The percentage is shared, the duration is not. */
-.magi-cut[data-run] .mc-wipe{animation:mc-wipe .78s steps(1,end) forwards}
-.at-cut[data-run] .mc-wipe{animation:mc-wipe .82s steps(1,end) forwards}
-@keyframes mc-wipe{0%,86%{transform:scaleY(0)}87%,100%{transform:scaleY(1)}}
-/* The clicked plate goes to alert for the first beat, before the ground lands. */
-.plate.mc-sel{background:var(--alert)}
-@media(prefers-reduced-motion:reduce){
-  .magi-cut,.magi-cut[data-run]{display:none}
-  .plate.mc-sel{background:var(--accent)}
-}
-
-.magi-status{
-  display:flex;align-items:center;gap:11px;margin-top:14px;
-  font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--nominal);
-}
-.ms-dots{
-  flex:1;height:3px;opacity:.6;
-  background-image:radial-gradient(circle at 50% 50%,var(--nominal) 40%,transparent 42%);
-  background-size:3px 3px;background-repeat:repeat-x;background-position:center;
-}
-.ms-val{font-weight:700}
-.ms-val::before{content:"\25a0";margin-right:7px;font-size:.85em}
-@media (prefers-reduced-motion:no-preference){
-  .ms-val::before{animation:blip 2.4s steps(1) infinite}
-}
-@keyframes blip{0%,72%{opacity:1}76%,100%{opacity:.2}}
 
 /* ===== LEDGER — the numbered diamond rack ===== */
 /* Rotated square, filled — the reference's numbered blocks. Note the usable
@@ -974,12 +547,7 @@ footer{padding:74px 0 44px}
 }
 @keyframes boot-out{0%,92%{opacity:1;visibility:visible}93%,100%{opacity:0;visibility:hidden}}
 
-/* ---- console readout ----
-   A label, three units reporting one beat at a time down a dotted leader, and a
-   tally. The boot uses it and so does the cut's deliberation, because they are
-   the same object seen twice — one on the way in, one on the way through. Kept
-   as a shared class rather than copied: two consoles that drift apart is how a
-   system stops looking like a system. */
+/* Boot readout */
 .rdo{
   font-family:var(--mono);display:flex;flex-direction:column;gap:9px;
   font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;

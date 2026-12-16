@@ -1,0 +1,288 @@
+/* The panel has one coordinate system. The links and their printed paths
+   share the same proportions at every width, including the portrait layout. */
+.magi-panel{align-items:center;padding:48px clamp(12px,4vw,64px)}
+.magi-panel .field{opacity:.32}
+.magi-panel-in{position:relative;width:min(100%,960px,122svh)}
+.magi{
+  --signal:#ff6023;--ready:#77e3d0;--bus:#df5121;
+  container-type:inline-size;font-family:var(--mono);
+  color:var(--signal);text-transform:uppercase;line-height:1;
+}
+.magi .magi-bar,.magi-status{
+  display:flex;align-items:center;gap:1.6cqw;
+  font-size:clamp(10px,1.45cqw,13px);font-weight:700;letter-spacing:.12em;
+  padding:1.45cqw 0;background:var(--paper);white-space:nowrap;
+}
+.magi .magi-bar{margin-bottom:1.7cqw;border-top:2px solid var(--signal)}
+.magi .magi-code,.magi .magi-word{color:var(--signal)}
+.magi .magi-clock{letter-spacing:.08em}
+.magi .magi-rule{opacity:.75}
+.magi-status{margin-top:1.7cqw;border-bottom:2px solid var(--signal);color:var(--ready)}
+.ms-lbl::before{content:"";display:inline-block;width:.7em;height:.7em;background:currentColor;margin-right:.7em}
+.magi-tri{aspect-ratio:1000/520;position:relative;isolation:isolate}
+.magi-bus,.p-frame,.magi-core svg{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.magi-bus{overflow:visible;fill:none;stroke:var(--bus);stroke-width:2}
+.magi-bus circle{fill:var(--signal)}
+.magi-conduit{stroke-width:3.5}
+.magi-flux{stroke:#ffbc55;stroke-width:4;stroke-dasharray:35 670;stroke-dashoffset:35}
+.magi-cell{
+  position:absolute;top:6%;width:20%;height:29%;background:var(--paper);
+  border:max(1px,.27cqw) solid currentColor;display:grid;grid-template-rows:1fr 25%;
+  text-align:center;font-weight:800;
+}
+.cell-action{left:2.5%}
+.cell-state{right:2.5%}
+.magi-cell b{display:grid;place-content:center;font:900 8.5cqw/1 var(--jp);letter-spacing:.02em;-webkit-text-stroke:.12cqw}
+.magi-cell span{
+  display:grid;place-content:center;font-size:1.6cqw;letter-spacing:.065em;
+  background:var(--signal);color:#080400;
+}
+.cell-state{color:var(--ready)}
+.cell-state span{background:var(--ready)}
+/* The black inset cuts the coloured bezel away from the face. */
+.plate{
+  --face:var(--ready);--rim:var(--signal);position:absolute;height:40.77%;
+  color:var(--paper);width:40%;user-select:none;-webkit-user-select:none;
+}
+.p-top{top:1.54%;left:30%;clip-path:polygon(0 0,100% 0,100% 65%,81.5% 100%,18.5% 100%,0 65%)}
+.p-left{top:52%;left:1%;width:44%;clip-path:polygon(0 0,70% 0,100% 53%,100% 100%,0 100%)}
+.p-right{top:52%;right:1%;width:44%;clip-path:polygon(30% 0,100% 0,100% 100%,0 100%,0 53%)}
+.p-frame{fill:var(--face);stroke:var(--rim)}
+.p-frame path:first-child{stroke:var(--paper)}
+.p-frame path:nth-child(2){fill:none;stroke:var(--paper)}
+.p-frame path:last-child{fill:none}
+.p-body{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3cqw}
+.p-top .p-body{padding-bottom:2.8cqw}
+.p-left .p-body{padding:3.8cqw 4cqw 0 0}
+.p-right .p-body{padding:3.8cqw 0 0 4cqw}
+.p-id{
+  font:800 6.55cqw/.95 var(--display);letter-spacing:-.03em;
+  transform:scaleX(.94);white-space:nowrap;
+}
+.p-id i,.p-fn i{font-style:normal}
+.p-fn,.p-vote{
+  display:flex;align-items:center;justify-content:space-between;gap:1.25cqw;
+  font:800 2.85cqw/1.15 var(--display);letter-spacing:.085em;
+  padding:.25cqw 1.2cqw .35cqw;background:var(--paper);color:var(--face);
+}
+.p-fn i{font:700 2.5cqw/1 var(--mono)}
+.p-vote{display:none;font-family:var(--jp);min-width:15cqw;justify-content:center}
+.plate::after{
+  content:"";position:absolute;height:1.55cqw;width:13cqw;
+  background:repeating-linear-gradient(-55deg,#000 0 .65cqw,transparent .65cqw 1cqw);
+}
+.p-top::after{left:13.5cqw;bottom:1.35cqw}
+.p-left::after{top:1.5cqw;left:2cqw}
+.p-right::after{top:1.5cqw;right:2cqw}
+.magi-core{
+  position:absolute;top:56.9%;left:50%;width:24%;height:18.46%;transform:translate(-50%,-50%);
+  display:grid;place-items:center;color:var(--signal);font:900 7.45cqw/.95 "Times New Roman",serif;
+  letter-spacing:-.065em;-webkit-text-stroke:.085cqw;
+}
+.magi-core span{position:relative;transform:scaleX(.95);padding-right:.06em}
+.magi-core svg{fill:var(--paper);stroke:currentColor;stroke-width:2.8}
+.magi-core path+path{stroke-width:1.1}
+.magi-core::after{content:"";position:absolute;inset:-.7cqw 0;min-height:44px}
+.magi:not([data-voting]) .plate:is(:hover,:focus-visible){--face:#ffb434;--rim:#fff1af}
+.plate:focus-visible .p-id{text-decoration:underline}
+.magi-core:is(:hover,:focus-visible){color:var(--gold)}
+.magi[data-voting]{pointer-events:none}
+.plate[data-vote] .p-vote{display:flex}
+.plate[data-vote] .p-fn{display:none}
+.plate[data-vote=pending]{--face:var(--signal)}
+.plate[data-vote=yes]{--face:#70fa87;--rim:#70fa87}
+.magi[data-voting] .cell-state{color:var(--gold)}
+.magi[data-voting] .cell-state span{background:var(--gold)}
+@media (prefers-reduced-motion:no-preference){
+  .magi:has(.plate:is(:hover,:focus-visible)) .magi-flux,
+  .magi[data-voting] .magi-flux{animation:bus-pulse 1s linear infinite}
+  .magi[data-voting] .magi-flux{animation-duration:.36s}
+  .magi:not([data-voting]) .plate:is(:hover,:focus-visible) .p-fn i{animation:request .48s steps(3) infinite alternate}
+  .plate[data-vote=yes] .p-vote{animation:respond .10s steps(2) both}
+  .magi-core:is(:hover,:focus-visible) svg{animation:field-echo .8s steps(9) infinite}
+}
+@keyframes request{to{transform:translateX(.62cqw)}}
+@keyframes bus-pulse{to{stroke-dashoffset:-670}}
+@keyframes respond{from{transform:scale(1.27)}to{transform:scale(1)}}
+@keyframes field-echo{to{transform:scale(1.14);stroke-opacity:.15}}
+@container (max-width:590px){
+  .magi-tri{aspect-ratio:1000/670}
+  .magi .magi-bar,.magi-status{letter-spacing:.06em;padding-block:3cqw}
+  .magi .magi-word{letter-spacing:.12em}
+  .magi .magi-clock{letter-spacing:0}
+  .p-fn,.p-vote{font-size:3.85cqw;letter-spacing:.035em;line-height:1.25}
+  .p-fn i{font-size:3cqw}
+  .p-id{font-size:6.9cqw}
+  .magi-cell b{font-size:9cqw}
+  .magi-cell span{font-family:var(--display);font-size:2.65cqw;letter-spacing:.015em}
+  .magi-core span{transform:scale(.95,1.13)}
+  .magi-bus{stroke-width:3}
+  .p-frame path:last-child{stroke-width:6}
+}
+@container(max-width:380px){.magi .magi-word{letter-spacing:0}.magi .magi-bar{font-size:.57rem}}
+.magi-cut{
+  position:fixed;inset:0;z-index:950;background:var(--paper);display:none;place-content:center;
+  color:var(--alert);text-align:center;
+}
+.magi-cut[data-run]{display:grid}
+.mc-verdict{transform:rotate(var(--skew));animation:ratify .24s steps(1,end) both}
+.mc-verdict b{
+  display:block;font:800 min(30vw,34vh)/1 var(--jp);border:.055em solid;
+  padding:.04em .09em .09em;letter-spacing:.02em;
+}
+.mc-verdict span{display:block;margin-top:.6em;font:700 min(4vw,4vh)/1.2 var(--mono);letter-spacing:.14em}
+@keyframes ratify{0%{scale:1.26}15%{scale:1.06}33%,100%{scale:1}}
+@media(prefers-reduced-motion:reduce){.magi-cut[data-run],.at-cut[data-run]{display:none}}
+
+/* The centre link retains the separate A.T. field transition. */
+.at-cut{position:fixed;inset:0;z-index:950;pointer-events:none;visibility:hidden}
+.at-cut[data-run]{visibility:visible;pointer-events:all;animation:mc-ground .82s steps(1,end) forwards}
+.at-hex{
+  position:absolute;inset:0;width:100%;height:100%;
+  fill:none;stroke:var(--gold);
+  opacity:0;transform-origin:50% 50%;
+}
+/* The mesh is drawn in a 100-unit box scaled to the viewport, so a stroke-width
+   in those units would come out ~9px on a laptop. non-scaling-stroke keeps the
+   line 1px whatever the field is scaled to — including mid-animation, when it
+   is at 2.4x. */
+.at-hex polygon{vector-effect:non-scaling-stroke;stroke-width:1}
+/* The field forms and holds — that is the wall going up. Scale is the whole
+   motion and it means something now the rings are concentric: closing in IS the
+   field asserting itself. The lattice this replaced needed rotation bolted on to
+   read as moving at all, because a tiling looks the same at every size; measured
+   then, the frames at 120ms, 175ms and 205ms were identical.
+   There were two sets for a while, the second turned 22.5° so its vertices sat
+   on the other's edges. Rendered side by side that turn does not read as
+   octagons at all — the corners of one land in the flats of the next and the
+   whole thing rounds off into a spirograph, which is the lattice problem
+   wearing a different hat. Growth rings share an orientation; the density that
+   turn was buying is bought instead by halving the gap in ONE set. */
+.at-cut[data-run] .at-hex{animation:at-form .82s steps(1,end) forwards}
+@keyframes at-form{
+  0%,5%{opacity:0;transform:scale(2.6)}
+  6%,12%{opacity:.4;transform:scale(1.9)}
+  13%,19%{opacity:.72;transform:scale(1.42)}
+  20%,26%{opacity:1;transform:scale(1.08)}
+  27%,33%{opacity:1;transform:scale(1)}      /* the wall is up */
+  34%,48%{opacity:1;transform:scale(1.05)}
+  49%,70%{opacity:1;transform:scale(1.14)}
+  71%,100%{opacity:1;transform:scale(1.26)}
+}
+/* The strike, on the centre, one beat before the first ring lets go. One point,
+   no starburst: eight lances used to be driven out of here, and they arrived as
+   a second figure laid over the rings at the exact moment the rings became the
+   thing to watch — pulling the eye outward along the spikes while the tear they
+   were meant to explain opens inward. */
+.at-hit{
+  position:absolute;inset:0;width:100%;height:100%;
+  fill:none;stroke:none;opacity:0;
+  transform-box:view-box;transform-origin:50% 50%;
+}
+.at-hit .at-core{fill:#fff}
+.at-cut[data-run] .at-hit{animation:at-strike .82s steps(1,end) forwards}
+/* Carries the whole strike now the lances are gone, so it travels further than
+   it did as their hub — out to 2.6x rather than 2.4x, and from a 3-unit octagon
+   rather than 2.4. Out at 39%, the frame the first ring gives: the flash ends as
+   the tear starts, which is the causal order, and it also gets the core off the
+   screen before it grows past the label. Held dim and large it did not read as
+   light — a half-opacity white octagon is a grey solid, and the label's own
+   black plate cut a rectangular notch out of it, the same artifact the core
+   node's background used to cut in the connector lines. */
+@keyframes at-strike{
+  0%,29%{opacity:0;transform:scale(.2)}
+  30%,32%{opacity:1;transform:scale(.6)}    /* contact */
+  33%,36%{opacity:.9;transform:scale(1.2)}  /* driven through */
+  37%,38%{opacity:.35;transform:scale(1.8)}
+  39%,100%{opacity:0;transform:scale(2.6)}
+}
+
+/* And it gives from the INSIDE OUT, one ring at a time.
+   The field used to vanish all at once, which reads as switched off rather than
+   as breached — nothing was opened, the picture simply stopped. Staggering the
+   departure by ring index means the centre clears first and the gap widens
+   outward, so what the collapse leaves behind is a way through. The verdict
+   lands in the hole it makes.
+   A ring does not simply switch off either: it whitens for one frame and is
+   thrown outward as it goes, so the field reads as torn apart from the point of
+   contact rather than faded down. transform-box:view-box puts every ring's
+   origin on the shared centre — the default box origin would blow each one
+   apart about itself. */
+.at-cut[data-run] .at-hex polygon{
+  transform-box:view-box;transform-origin:50% 50%;
+  animation:at-give .82s steps(1,end) forwards;
+  /* Per RING, not per polygon — halved when the ring count doubled, so the tear
+     still crosses the field in the same ~250ms. Tied to the count it staggers:
+     at 13ms the outermost of 38 would start 481ms in and give at 817ms, two
+     frames before the overlay is gone. */
+  animation-delay:calc(var(--i,0) * 7ms);
+}
+@keyframes at-give{
+  0%,38%{opacity:1;transform:scale(1)}
+  39%,40%{opacity:1;transform:scale(1.05);stroke:#fff}  /* the frame it gives */
+  41%,100%{opacity:0;transform:scale(1.34)}
+}
+.at-readout{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-family:var(--mono);display:flex;flex-direction:column;align-items:center;gap:14px;
+  white-space:nowrap;opacity:0;
+}
+/* Lives here because this is now its only consumer. It was defined over in the
+   .magi-cut block and got deleted with the markup it belonged to, while this
+   line kept referring to it — so the field cut lost its label AND its 中和
+   stamp, which sits inside the readout and was being hidden by the parent's
+   opacity:0 despite running its own animation perfectly. A dangling
+   @keyframes reference is silent: the animation simply does not apply. */
+@keyframes mc-show{0%,5%{opacity:0}6%,78%{opacity:1}79%,100%{opacity:0}}
+.at-cut[data-run] .at-readout{animation:mc-show .82s steps(1,end) forwards}
+/* Each line carries its own black rather than the readout carrying one big
+   radial. The radial was a hole punched in the middle of the field for the
+   whole 820ms — it blacked out the exact centre, which is where the strike
+   lands and the only part of this worth watching. */
+.at-readout .mc-lbl{background:var(--paper);padding:4px 13px}
+.at-stamp{display:flex;align-items:center;gap:15px;opacity:0}
+/* Lands at 42%, one beat after the innermost ring goes — so it appears IN the
+   opening rather than on top of an intact wall. Not at 26% like the other cut,
+   where it would be stamping a verdict on a barrier that is still holding. */
+.at-cut[data-run] .at-stamp{animation:at-stamp-in .82s steps(1,end) forwards}
+@keyframes at-stamp-in{
+  0%,41%{opacity:0;transform:scale(1.5)}
+  42%,47%{opacity:1;transform:scale(1.14)}
+  48%,100%{opacity:1;transform:scale(1)}
+}
+.at-stamp b{
+  font-family:var(--jp);font-size:1.9rem;line-height:1;color:var(--gold);
+  letter-spacing:.08em;font-weight:800;border:2px solid var(--gold);padding:6px 12px 8px;
+  background:var(--paper);
+}
+.at-stamp em{
+  font-style:normal;font-size:.64rem;letter-spacing:.3em;text-transform:uppercase;
+  color:var(--nominal);background:var(--paper);padding:4px 9px;
+}
+@keyframes mc-ground{
+  0%{background:rgba(0,0,0,0)}
+  5%{background:rgba(0,0,0,.5)}
+  10%{background:#000}
+  100%{background:#000}
+}
+.mc-lbl{font-size:.64rem;letter-spacing:.34em;text-transform:uppercase;color:var(--ink-3)}
+.mc-wipe{position:absolute;inset:0;background:var(--paper);transform:scaleY(0);transform-origin:50% 100%}
+.at-cut[data-run] .mc-wipe{animation:mc-wipe .82s steps(1,end) forwards}
+@keyframes mc-wipe{0%,86%{transform:scaleY(0)}87%,100%{transform:scaleY(1)}}
+
+/* Power travels along the connectors and each face locks into place. */
+@media(prefers-reduced-motion:no-preference){
+  .magi[data-start] .magi-bus{animation:connect-bus .38s steps(12) backwards}
+  .magi[data-start] .plate::before{
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:var(--paper);border-bottom:.7cqw solid var(--signal);
+    animation:power-up .24s steps(9) backwards;
+    transform:translateY(-105%);
+  }
+  .magi[data-start] .p-left::before{animation-delay:.075s}
+  .magi[data-start] .p-right::before{animation-delay:.15s}
+  .magi[data-start] .magi-core span{animation:core-on .48s steps(1,end) backwards}
+}
+@keyframes connect-bus{from{clip-path:inset(0 49%)}to{clip-path:inset(0)}}
+@keyframes power-up{from{transform:translateY(0)}to{transform:translateY(-105%)}}
+@keyframes core-on{from{opacity:.25}68%,100%{opacity:1}}
