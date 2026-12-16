@@ -15,9 +15,7 @@ interface Props {
   /** Drop the contact footer. The home page is two panels and stops — anything
    *  after the console would be content the console was supposed to lead to. */
   footer?: boolean;
-  /** Marker class on <html> and <body>. Only the home page sets one ("home"),
-   *  and the scroll-snap rules key off it: snapping belongs to a page that is
-   *  exactly two panels tall, not to a page of case studies. */
+  /** Applied to both the document and body for page-specific styles. */
   pageClass?: string;
 }
 const {
@@ -69,7 +67,8 @@ const {
          doesn't replay it. */
       <script is:inline>
         try {
-          if (!sessionStorage.getItem('magi-booted')) {
+          if (!location.hash && !sessionStorage.getItem('magi-booted') &&
+              matchMedia('(prefers-reduced-motion: no-preference)').matches) {
             sessionStorage.setItem('magi-booted', '1');
             document.documentElement.setAttribute('data-boot', '');
           }
@@ -78,7 +77,7 @@ const {
     )}
   </head>
   <body class={[nav ? null : 'no-nav', pageClass].filter(Boolean).join(' ') || undefined}>
-    <div class="crt" aria-hidden="true"></div>
+    {pageClass !== 'home' && <div class="crt" aria-hidden="true"></div>}
     {nav && <Nav active={active} />}
     <slot />
     {footer && <Footer />}

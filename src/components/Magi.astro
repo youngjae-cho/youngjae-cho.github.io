@@ -2,19 +2,12 @@
 // Positions describe the chassis. Unit numbers and the public destinations
 // stay attached to their original names, independently of reading order.
 import '../styles/magi.css';
-const nodes = [
-  { unit: 2, name: 'BALTHASAR', role: 'Engineering', label: 'engineering cases',
-    href: '/engineering', position: 'top', path: 'M0 0H400V138L326 212H74L0 138Z' },
-  { unit: 3, name: 'CASPER', role: 'Product', label: 'product cases',
-    href: '/product', position: 'left', path: 'M0 0H280L400 112V212H0Z' },
-  { unit: 1, name: 'MELCHIOR', role: 'Research', label: 'publications',
-    href: '/publications', position: 'right', path: 'M120 0H400V212H0V112Z' },
-];
+import { nodes } from '../data/magi';
 ---
 <nav class="magi" aria-label="Research, engineering, product and the person behind them">
   <div class="magi-bar">
     <span class="magi-code">CODE:751</span>
-    <span class="magi-clock" id="magi-clock">KST --:--:--</span>
+    <span class="magi-clock" data-kst>KST --:--:--</span>
     <span class="magi-rule"></span>
     <span class="magi-word">MAGI SYSTEM</span>
   </div>
@@ -105,13 +98,15 @@ const nodes = [
   // Seoul wall-clock in the MAGI bar. Intl does the zone, so this stays correct
   // wherever the page is opened from and needs no offset arithmetic.
   function initMagiClock() {
-    const el = document.getElementById('magi-clock');
-    if (!el) return;
+    const clocks = document.querySelectorAll('[data-kst]');
     const fmt = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Asia/Seoul',
       hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
     });
-    const tick = () => { el.textContent = 'KST ' + fmt.format(new Date()); };
+    const tick = () => {
+      const time = fmt.format(new Date());
+      clocks.forEach(el => { el.textContent = 'KST ' + time; });
+    };
     tick();
     setInterval(tick, 1000);
   }

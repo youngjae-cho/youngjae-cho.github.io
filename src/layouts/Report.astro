@@ -1,0 +1,29 @@
+---
+import Base from './Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Contents from '../components/Contents.astro';
+import '../styles/report.css';
+import { nodes } from '../data/magi';
+
+interface Props {
+  section: 'engineering' | 'product' | 'publications' | 'core';
+  title: string;
+  count: string;
+  description: string;
+  entries?: { key: string; label: string }[];
+}
+const { section, title, count, description, entries } = Astro.props;
+const node = nodes.find(n => n.href === '/' + section);
+---
+<Base title={title + ' — Youngjae Cho'} active={section} pageClass={'report ' + section} description={description}>
+  <main class="wrap">
+    <PageHead section={section} title={title} count={count}
+      unit={node ? node.name + ' · ' + node.unit : 'MAGI · CORE'}>
+      {description}
+    </PageHead>
+    <div class:list={['reading', { indexed: entries?.length }]}>
+      {entries && <Contents entries={entries} />}
+      <div class="records"><slot /></div>
+    </div>
+  </main>
+</Base>

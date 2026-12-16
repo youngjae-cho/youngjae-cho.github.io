@@ -1,17 +1,10 @@
-// Case studies, ordered by weight — the systems I own come first. Every case
-// reads Problem → My contribution → Result.
-// `visual` selects a bespoke diagram in the case's left column ('gap' | 'tree' | none).
-//
-// `track` splits this list across the two pages the MAGI panel promises:
-// /product for things that shipped as products I owned, /engineering for the
-// tooling other work runs on. The panel's own sub-lines already draw that line
-// — "training · inference · serving" is the RL framework and the serving layer
-// — so the split lives in the data rather than as two hand-kept page lists,
-// and a card can never end up on both pages or neither.
+// The short title is for the page index. Track determines which report owns
+// the case. Only the post-training and labeling projects include diagrams.
 export type Track = 'product' | 'engineering';
 export interface ProjectTag { label: string; win?: boolean; }
 export interface Project {
   key: string;
+  shortTitle: string;
   track: Track;
   tags: ProjectTag[];
   titleHtml: string;
@@ -28,6 +21,7 @@ export interface Project {
 export const projects: Project[] = [
   {
     key: 'autolabel',
+    shortTitle: 'Safety labeling',
     track: 'product',
     tags: [{ label: 'Pyler · Product · Content Safety' }, { label: 'System I own', win: true }],
     titleHtml: `Mining <span class="acro">Decision Trees</span> from VLM Reasoning`,
@@ -45,6 +39,7 @@ export const projects: Project[] = [
   },
   {
     key: 'hackathon',
+    shortTitle: 'RL post-training',
     track: 'engineering',
     tags: [
       { label: 'Pyler · NVIDIA Nemotron Hackathon' },
@@ -65,6 +60,7 @@ export const projects: Project[] = [
   },
   {
     key: 'serving',
+    shortTitle: 'Model serving',
     track: 'engineering',
     tags: [{ label: 'Pyler · Serving · Content Safety' }],
     titleHtml: `Config-Driven <span class="acro">Model Serving</span>`,
@@ -81,6 +77,7 @@ export const projects: Project[] = [
   },
   {
     key: 'defect',
+    shortTitle: 'Defect synthesis',
     track: 'product',
     tags: [{ label: 'Aiv · Product · Industrial AD' }, { label: 'Product I own' }],
     titleHtml: `Background-Aware <span class="acro">Defect Synthesis</span>`,
@@ -97,6 +94,7 @@ export const projects: Project[] = [
   },
   {
     key: 'ocr',
+    shortTitle: 'Steel-plate OCR',
     track: 'product',
     tags: [{ label: 'Aiv · Product · OCR' }, { label: 'Product I own' }],
     titleHtml: `Real-Time <span class="acro">OCR Pipeline</span> for Steel-Plate IDs`,

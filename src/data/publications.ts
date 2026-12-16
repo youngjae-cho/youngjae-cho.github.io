@@ -10,6 +10,7 @@ export interface Pub {
   key: string;
   title: string;
   acronym?: string;
+  shortTitle?: string; // Optional index label for long titles without an acronym.
   authors: string; // '**' marks Youngjae; '*' marks equal contribution
   venue: string;
   status: PubStatus;
@@ -102,6 +103,7 @@ export const publications: Pub[] = [
   },
   {
     key: 'defect',
+    shortTitle: 'Defect generation',
     title: 'Background-Aware Defect Generation for Robust Industrial Anomaly Detection',
     authors: '**Youngjae Cho**, Gwangyeol Kim, Sirojbek Safarov, Seongdeok Bang, Jaewoo Park',
     venue: 'arXiv 2024',

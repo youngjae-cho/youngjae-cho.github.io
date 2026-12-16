@@ -1,129 +1,49 @@
 ---
-// The console boots before it answers, and on the way up it reads his file.
-//
-// Deliberately dumb markup: every moving part is a CSS animation with a
-// delay, and JS does exactly two things — decide whether this session has
-// already seen it, and let you skip it. That split is the point. If the
-// teardown were JS's job and the script threw, a visitor would be left staring
-// at a locked black screen with the site behind it; because the overlay's exit
-// is a keyframe with fill-mode forwards, it leaves whether or not anything
-// else works.
-//
-// The gate is in Base's <head> rather than here: an Astro component <script>
-// is bundled as a module and runs deferred, which is after first paint — the
-// page would flash before the boot covered it.
+import { nodes } from '../data/magi';
 import { readout, lockIndices } from '../data/readout';
 
-// The tape's geometry, and the keyframes that drive it, are COMPUTED from the
-// line list. Hand-numbering them would mean that adding one publication parks
-// the tape on the wrong row — and a readout stopping confidently on the wrong
-// line looks exactly like one stopping on the right one.
-// One duration, and everything else is derived from it — the stylesheet reads
-// it as --boot-dur and the unit rows get their beats computed below. It used to
-// live in four CSS rules and four hand-written --d values, which meant changing
-// it desynced the units into the middle of the stream with nothing complaining.
-const DUR = 3.4;                     // seconds
-const LH = 15;                       // line box, px — must match .rdo-line
-const VIS = 11;                      // lines the window shows
-const ROW = 5;                       // window row a lock parks on
-const N = readout.length;
-const park = (i: number) => -(i - ROW) * LH;
-const START = VIS * LH;              // tape sits below the window, empty
-const END = -(N - VIS) * LH;
-
-// Alternating run / hold, ending parked. Runs are stepped line-by-line — the
-// reference's text does not glide, it jumps.
-//
-// The trailing END is dropped when the last lock already parks there — with a
-// short enough list it does, and the zero-length run that produced put two
-// keyframes on the same percentage. Same failure as the off-by-one before it:
-// still valid CSS, still looks like an animation, silently wrong.
-const raw = [START, ...lockIndices.flatMap((i) => [park(i), park(i)]), END];
-const stops = raw.filter((v, i) => !(i >= 2 && v === raw[i - 1] && v === raw[i - 2]));
-const spans = stops.slice(1).map((v, i) => Math.abs(v - stops[i]));
-const travel = spans.reduce((a, b) => a + b, 0);
-const HOLD = 5;                      // % of the boot, per lock
-// Raised from 54 so the runs get a bigger share of a longer boot: the text was
-// going past at 43 lines/second, which is texture and not much else. At 62% of
-// 3.4s the runs have 1.6s for 40 lines — about 25/second, still a stream, but
-// one where a word occasionally lands before it leaves.
-const STREAM = 62;                   // % at which the tape is done
-const runBudget = STREAM - HOLD * lockIndices.length;
-
-// A stop's timing function governs the segment that STARTS there, so whether
-// that segment is a hold depends on the NEXT stop, not the previous one.
-// Comparing backwards put every hold one segment late: the runs collapsed to
-// zero duration, two keyframes landed on the same percentage, and the whole
-// tape finished at 23% instead of 54% — while still looking like a plausible
-// animation in the stylesheet.
-let at = 0;
-const frames: string[] = [];
-stops.forEach((v, i) => {
-  const last = i === stops.length - 1;
-  if (last) { frames.push(`${STREAM}%{transform:translateY(${v}px)}`); return; }
-  const span = spans[i];
-  const isHold = v === stops[i + 1];
-  const timing = isHold
-    ? 'animation-timing-function:step-end'
-    : `animation-timing-function:steps(${Math.max(1, Math.round(span / LH))},end)`;
-  frames.push(`${at.toFixed(2)}%{transform:translateY(${v}px);${timing}}`);
-  at += isHold ? HOLD : (span / travel) * runBudget;
-});
-frames.push(`100%{transform:translateY(${END}px)}`);
-
-// Two generator bugs have now shipped keyframes that were valid CSS and wrong,
-// and neither showed up as anything but a transition that felt off. Percentages
-// that do not strictly increase are the signature of both, so fail the build
-// instead of rendering them.
-const pcts = frames.map((f) => parseFloat(f));
-pcts.forEach((p, i) => {
-  if (i && p <= pcts[i - 1])
-    throw new Error(`Boot.astro: keyframe stops are not increasing (${pcts[i - 1]}% then ${p}%) — the tape would jump.`);
-});
-
-// The units report after the tape has stopped, so their beats are measured
-// from where the stream ends rather than from zero.
-const after = (s: number) => ((STREAM / 100) * DUR + s).toFixed(2) + 's';
-const units = [
-  { id: 'Melchior·1', d: after(0.10) },
-  { id: 'Balthasar·2', d: after(0.26) },
-  { id: 'Casper·3', d: after(0.42) },
-];
-const tallyD = after(0.62);
-
-const css = `@keyframes boot-tape{${frames.join('')}}
-.boot{--boot-dur:${DUR}s}
-.rdo-win{height:${VIS * LH}px}
-.rdo-line{height:${LH}px;line-height:${LH}px}`;
+const origins = { top: '300 8', left: '10 276', right: '590 276' };
+// Cut between the education, research and stack records as the units light.
+const frames = lockIndices.map(i => readout.slice(Math.max(0, i - 4), i + 5));
 ---
 <div class="boot" aria-hidden="true">
-  <div class="boot-in rdo">
-    <span class="boot-h">MAGI System</span>
-
-    {/* The profile, streamed. Masked top and bottom so lines arrive and leave
-        rather than popping at a hard edge. */}
-    <div class="rdo-win">
-      <div class="rdo-tape">
-        {readout.map((l) => <span class={`rdo-line rdo-${l.k}`}>{l.t}</span>)}
+  <div class="boot-record">
+    {frames.map((lines, i) => (
+      <div style={`--delay:${i * 220}ms`}>
+        {lines.map(line => <span class={line.k}>{line.t}</span>)}
       </div>
-    </div>
-
-    {units.map((u) => (
-      <span class="rdo-l" style={`--d:${u.d}`}><i>{u.id}</i><s></s><b>Online</b></span>
     ))}
-    <span class="boot-f" style={`--d:${tallyD}`}>3/3 Nominal</span>
+  </div>
+  <div class="boot-in">
+    <div class="boot-label"><span>MAGI System</span><span lang="ja">起動</span></div>
+    <svg viewBox="0 0 1000 500" fill="none">
+      <path stroke="#ff693a" stroke-width="4" d="M10 252V227H294L340 273H660L706 227H990V252M500 404V488M490 404V467M510 404V467M10 53V8H231M990 53V8H769"/>
+      {nodes.map(({path, name, unit, position}) => (
+        <g transform={`translate(${origins[position]})`} style={`--delay:${unit * 220 - 100}ms`}>
+          <path d={path} stroke="#ff693a" stroke-width="8" />
+          <path d={path} stroke="black" stroke-width="4" />
+          <text x="200" y={position === 'top' ? 128 : 170}>{name}·{unit}</text>
+        </g>
+      ))}
+      <path fill="black" stroke="#ff693a" stroke-width="6" d="M346 272L376 242H624L654 272V342L624 372H376L346 342Z"/>
+      <text class="boot-word" x="500" y="337">MAGI</text>
+    </svg>
+    <div class="boot-track"></div>
   </div>
 </div>
-<style is:inline set:html={css}></style>
 <script>
-  // The one thing worth adding JS for: letting someone leave. Removing the
-  // attribute is enough — every rule that shows the overlay is gated on it, so
-  // this cannot get stuck half-torn-down the way a manual teardown could.
-  (() => {
-    const skip = () => document.documentElement.removeAttribute('data-boot');
-    if (!document.documentElement.hasAttribute('data-boot')) return;
-    addEventListener('pointerdown', skip, { once: true });
-    addEventListener('keydown', skip, { once: true });
-    addEventListener('wheel', skip, { once: true, passive: true });
-  })();
+  // The CSS shutter closes on its own, even if this module never loads.
+  if (document.documentElement.hasAttribute('data-boot')) {
+    const gate = new AbortController();
+    const skip = () => {
+      document.documentElement.removeAttribute('data-boot');
+      gate.abort();
+    };
+    for (const event of ['pointerdown', 'keydown', 'wheel']) {
+      window.addEventListener(event, skip, { signal: gate.signal, passive: true });
+    }
+    document.querySelector('.boot')?.addEventListener('animationend', event => {
+      if (event.target === event.currentTarget) skip();
+    }, { signal: gate.signal });
+  }
 </script>

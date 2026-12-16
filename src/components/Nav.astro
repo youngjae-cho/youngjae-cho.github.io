@@ -2,22 +2,24 @@
 interface Props { active?: string; }
 const { active } = Astro.props;
 const links = [
-  { href: '/publications', label: 'publications', key: 'publications' },
-  { href: '/product', label: 'product', key: 'product' },
-  { href: '/engineering', label: 'engineering', key: 'engineering' },
+  { href: '/publications', label: 'Publications', key: 'publications' },
+  { href: '/engineering', label: 'Engineering', key: 'engineering' },
+  { href: '/product', label: 'Product', key: 'product' },
 ];
 ---
-<nav>
+<nav class="site-nav" aria-label="Main">
   <div class="nav-in">
-    <a class="brand" href="/">Youngjae&nbsp;Cho</a>
-    <span class="nav-code">SEOUL · KR &nbsp;//&nbsp; STATUS <b>NOMINAL</b></span>
+    <a class="brand" href="/">Youngjae Cho</a>
+    <a class="nav-magi" href="/#magi" aria-label="Back to MAGI">
+      <svg width="25" height="18" viewBox="0 0 30 20" fill="currentColor" aria-hidden="true">
+        <path d="M8 0h14v5l-3 3h-8L8 5zM0 10h9l5 5v5H0zm30 0h-9l-5 5v5h14z"/>
+      </svg> MAGI
+    </a>
     <div class="nav-links">
-      {links.map((l) => (
-        <a href={l.href} class={active === l.key ? 'active' : undefined}>{l.label}</a>
+      {links.map(l => (
+        <a href={l.href} aria-current={active === l.key ? 'page' : undefined}>{l.label}</a>
       ))}
-      {/* Same-page, not "/#contact" — the home page has no footer to land on
-          any more, and the bar only renders on pages that do have one. */}
-      <a href="#contact">contact</a>
+      <a href="#contact">Contact</a>
     </div>
   </div>
 </nav>
