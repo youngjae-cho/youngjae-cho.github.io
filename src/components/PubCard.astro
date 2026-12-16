@@ -1,37 +1,22 @@
 ---
 import type { Pub } from '../data/publications';
-// `compact` drops the author list — used on the home page, where the full
-// listing is a click away and the density isn't worth it.
-interface Props { pub: Pub; compact?: boolean; index?: number; total?: number; }
-const { pub, compact = false, index, total } = Astro.props;
-const pad = (n: number) => String(n).padStart(2, '0');
-
-// Author lists are stored with **markers** around my name — render them bold.
-const authorsHtml = pub.authors.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-const summaryHtml = pub.summary.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+interface Props { pub: Pub; index: number; }
+const { pub, index } = Astro.props;
+const bold = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 ---
-<article class={pub.featured ? 'card feature ticked' : 'card ticked'}>
-  {pub.featured && (
-    <svg class="feature-contour" viewBox="0 0 200 200" fill="none" stroke="var(--accent)" stroke-width="1" aria-hidden="true">
-      <ellipse cx="100" cy="100" rx="20" ry="16" /><ellipse cx="100" cy="100" rx="42" ry="34" />
-      <ellipse cx="100" cy="100" rx="66" ry="55" /><ellipse cx="100" cy="100" rx="92" ry="78" />
-      <circle cx="100" cy="100" r="3" fill="var(--accent)" stroke="none" />
-    </svg>
-  )}
-  <div class="card-top">
-    {index && total && <span class="idx">Ref {pad(index)}/{pad(total)}</span>}
-    <span class={pub.venueAlt ? 'badge alt' : 'badge'}>{pub.venue}</span>
-    <span class="status">{pub.status}</span>
+<article class="paper" id={pub.key} aria-labelledby={'title-' + pub.key}>
+  <div class="record-meta">
+    <span class="idx">Ref {String(index).padStart(2,'0')}</span>
+    <span>{pub.venue}</span>
+    <span class:list={{confirmed: !pub.venueAlt}}>{pub.status}</span>
   </div>
-  <h3>{pub.acronym && <span class="acro">{pub.acronym}</span>}{pub.acronym ? ' — ' : ''}{pub.title}</h3>
-  {!compact && <p class="authors" set:html={authorsHtml}></p>}
-  {pub.angle && <span class="angle">{pub.angle}</span>}
-  <p set:html={summaryHtml}></p>
-  {pub.chips && (
-    <div class="chips">{pub.chips.map((c) => <span class="chip" set:html={c}></span>)}</div>
-  )}
-  {pub.url && (
-    <a class="more" href={pub.url}>Read the paper <span class="arr">→</span></a>
-  )}
-  {pub.codeUrl && <a class="more" href={pub.codeUrl}>Code <span class="arr">→</span></a>}
+  <h2 id={'title-' + pub.key}>{pub.acronym && <><span class="acro">{pub.acronym}</span> — </>}{pub.title}</h2>
+  <p class="authors" set:html={bold(pub.authors)}></p>
+  {pub.angle && <p class="angle">{pub.angle}</p>}
+  <p set:html={bold(pub.summary)}></p>
+  {pub.chips && <ul class="terms">{pub.chips.map(c => <li set:html={c}></li>)}</ul>}
+  <div class="paper-links">
+    {pub.url && <a href={pub.url}>Read the paper <span aria-hidden="true">↗</span></a>}
+    {pub.codeUrl && <a href={pub.codeUrl}>Code <span aria-hidden="true">↗</span></a>}
+  </div>
 </article>

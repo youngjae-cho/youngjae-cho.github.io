@@ -1,63 +1,78 @@
 ---
-// The page opens on two full-height panels that snap one to the next, so the
-// second arrives as a card being turned rather than as more of the first.
-//
-// .intro-panel comes first and answers "who is this" — the name takes the display
-// type, with the thesis and the venues under it. .magi-panel is the way in:
-// the console alone, three plates, three destinations.
-//
-// The transition between them is a gesture handler, not CSS scroll-snap — see
-// initPager below, and the note in global.css for why snap could not do it.
+import '../styles/home.css';
 import Magi from './Magi.astro';
 import Boot from './Boot.astro';
 ---
 <Boot />
 
 <section class="intro-panel" id="top">
-  <canvas class="field" data-fit="right" aria-hidden="true"></canvas>
   <div class="intro-panel-in">
-    <img class="avatar" src="/images/profile.png" alt="Youngjae Cho" width="112" height="112" />
-    <div class="eyebrow">ML Research Engineer</div>
-    <h1>Youngjae Cho</h1>
-    <p class="thesis">I design learning methods for <b>noisy, scarce, and shifting supervision</b> — and ship them to production.</p>
-    <p class="lede">First- or co-first-author work at <b>NeurIPS 2026</b> (accepted), <b>ICML 2023</b>, and <b>AAAI 2024</b> — from robust learning to MLLM post-training.</p>
-    <p class="affil">ML Research Engineer @ <a href="https://pyler.tech/">Pyler</a> &nbsp;·&nbsp; ex-Aiv &nbsp;·&nbsp; M.S./B.S. <a href="https://www.kaist.ac.kr/">KAIST</a></p>
-    <div class="links">
-      <a class="primary" href="/publications"><span class="dot"></span>Publications</a>
-      <a href="/resume"><span class="dot"></span>Academic CV</a>
-      <a href="/publications#service-and-awards"><span class="dot"></span>Service &amp; Awards</a>
-      <a href="mailto:leon5760@gmail.com"><span class="dot"></span>Email</a>
+    <div class="profile">
+      <div class="identity">
+        <img class="avatar" src="/images/profile.png" alt="" width="88" height="88" />
+        <div>
+          <div class="eyebrow">ML Research Engineer</div>
+          <p class="affil"><a href="https://pyler.tech/">Pyler</a> · ex-Aiv · M.S./B.S. <a href="https://www.kaist.ac.kr/">KAIST</a></p>
+        </div>
+      </div>
+      <h1>Youngjae Cho</h1>
+      <p class="thesis">I design and deploy learning methods for <b><span><button type="button" disabled data-signal="noisy">noisy</button>,</span> <span><button type="button" disabled data-signal="scarce">scarce</button>,</span> and <button type="button" disabled data-signal="shifting">shifting</button> supervision.</b></p>
+      <p class="lede">My work spans robust learning and MLLM post-training, with first- or co-first-author papers at <b>NeurIPS 2026</b> (accepted), <b>ICML 2023</b>, and <b>AAAI 2024</b>.</p>
+      <div class="links">
+        <a class="primary" href="/publications">Publications <span aria-hidden="true">→</span></a>
+        <a href="/resume">Academic CV <span aria-hidden="true">→</span></a>
+        <a href="/publications#service-and-awards">Service &amp; Awards</a>
+        <a href="mailto:leon5760@gmail.com">Email</a>
+      </div>
+    </div>
+    <div class="scope" aria-hidden="true">
+      <div class="scope-top"><span>Loss landscape</span><span data-kst>KST --:--:--</span></div>
+      <div class="plot"><canvas class="field" data-fit="plot"></canvas></div>
+      <div class="scope-bottom"><span data-mode>Tracking</span><span lang="ja">解析</span></div>
     </div>
   </div>
   <a class="panel-cue" href="#magi">
-    <span>MAGI System</span><i aria-hidden="true">▼</i>
+    <svg width="30" height="20" viewBox="0 0 30 20" fill="currentColor" aria-hidden="true">
+      <path d="M8 0h14v5l-3 3h-8L8 5zM0 10h9l5 5v5H0zm30 0h-9l-5 5v5h14z"/>
+    </svg>
+    MAGI System <i aria-hidden="true">↓</i>
   </a>
 </section>
 
 <section class="magi-panel" id="magi">
   <canvas class="field" data-fit="center" aria-hidden="true"></canvas>
+  <div class="crt" aria-hidden="true"></div>
   <div class="magi-panel-in">
     <Magi />
-    <p class="magi-hint">Select a node</p>
   </div>
 </section>
 
 <script>
-  // Loss-landscape contour field — references the sharpness / geometry thread
-  // in the research (GAPO, SAAL). Two instances now, one per panel, so the
-  // fit differs: the intro keeps the original off-centre figure behind its
-  // text column, while the console panel centres and scales the rings out past
-  // the panel, which paints on opaque black and would otherwise hide them.
-  //
-  // Only the visible one animates. Two uncapped rAF loops for a decoration
-  // nobody is looking at is not a trade worth making.
+  // The profile owns a bounded, interactive plot. The console shares the
+  // contour maths but draws a quieter field behind its navigation.
   function initField(cv: HTMLCanvasElement) {
     const ctx = cv.getContext('2d');
     if (!ctx) return;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     const centred = cv.dataset.fit === 'center';
     let W = 0, H = 0, DPR = 1, cx = 0, cy = 0, SC = 1;
     let trail: number[][] = [];
+    let signal = '', since = 0, lastPhase = 0;
+    const panel = cv.closest('section')!;
+    const inputs = panel.querySelectorAll<HTMLButtonElement>('[data-signal]');
+    const label = panel.querySelector('[data-mode]');
+    const select = (mode: string) => {
+      signal = mode;
+      if (label) label.textContent = mode || 'Tracking';
+      since = performance.now();
+      trail = [];
+      inputs.forEach(button => button.toggleAttribute('data-active', button.dataset.signal === mode));
+    };
+    inputs.forEach(button => {
+      const play = () => select(button.dataset.signal!);
+      button.addEventListener('pointerenter', e => { if (!button.disabled && e.pointerType === 'mouse') play(); });
+      button.addEventListener('click', play);
+    });
 
     function resize() {
       const r = cv.parentElement!.getBoundingClientRect();
@@ -66,25 +81,27 @@ import Boot from './Boot.astro';
       cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
       cv.style.width = W + 'px'; cv.style.height = H + 'px';
       ctx!.setTransform(DPR, 0, 0, DPR, 0, 0);
-      cx = W * (centred ? 0.5 : 0.74);
-      cy = H * (centred ? 0.5 : 0.46);
-      SC = centred ? Math.max(W, H) / 620 : 1;
+      cx = W / 2; cy = H / 2;
+      trail = [];
+      SC = centred ? Math.max(W, H) / 620 : Math.min(W / 730, H / 620);
     }
 
-    // Radar grid: concentric rings plus radial spokes, drawn thin in structural
-    // green — the reference's defence-plot look. The rings still carry the
-    // original meaning (a loss landscape), just with the warp dialled right down
-    // so they read as instrument graticule rather than terrain.
+    const ink = (alpha: number) => centred
+      ? `rgba(0,232,60,${alpha})` : `rgba(121,225,209,${alpha})`;
+    function radius(a: number, level: number, t: number) {
+      const base = (22 + level * 29) * SC;
+      // The deformed inner contours flatten into the calibrated outer rim.
+      const amp = centred ? .035 : .035 + .018 * (9 - level);
+      return base * (1 + amp * (Math.sin(a * 3 + level * .45 + t * .00026)
+        + .57 * Math.sin(a * 5 - level * .3 - t * .00017)));
+    }
+
     function contour(level: number, t: number) {
-      const baseR = (22 + level * 29) * SC;
       const segs = 120;
       ctx!.beginPath();
       for (let i = 0; i <= segs; i++) {
         const a = (i / segs) * Math.PI * 2;
-        const warp = 1
-          + 0.035 * Math.sin(a * 3 + level * 0.45 + t * 0.00026)
-          + 0.02 * Math.sin(a * 5 - level * 0.3 - t * 0.00017);
-        const rr = baseR * warp;
+        const rr = radius(a, level, t);
         const x = cx + Math.cos(a) * rr * 1.14;
         const y = cy + Math.sin(a) * rr * 0.94;
         if (i === 0) ctx!.moveTo(x, y); else ctx!.lineTo(x, y);
@@ -98,7 +115,7 @@ import Boot from './Boot.astro';
       for (let k = 0; k < 12; k++) {
         const a = (k / 12) * Math.PI * 2;
         const major = k % 3 === 0;
-        ctx!.strokeStyle = major ? 'rgba(0,232,60,0.34)' : 'rgba(0,232,60,0.12)';
+        ctx!.strokeStyle = major ? ink(0.34) : ink(0.12);
         ctx!.lineWidth = major ? 1.2 : 1;
         ctx!.beginPath();
         ctx!.moveTo(cx + Math.cos(a) * 12, cy + Math.sin(a) * 12);
@@ -107,7 +124,7 @@ import Boot from './Boot.astro';
       }
 
       // A small, crisp registration cross anchors the dimmer radial grid.
-      ctx!.strokeStyle = 'rgba(0,232,60,0.72)';
+      ctx!.strokeStyle = ink(0.72);
       ctx!.lineWidth = 1.2;
       ctx!.beginPath();
       for (let k = 0; k < 4; k++) {
@@ -120,17 +137,13 @@ import Boot from './Boot.astro';
 
     function ticks(t: number) {
       const level = 9;
-      const baseR = (22 + level * 29) * SC;
       for (let k = 0; k < 72; k++) {
         const a = k * Math.PI / 36;
         const major = k % 6 === 0;
         // Follow the same contour as the outer ring, including its slow warp.
-        const warp = 1
-          + 0.035 * Math.sin(a * 3 + level * 0.45 + t * 0.00026)
-          + 0.02 * Math.sin(a * 5 - level * 0.3 - t * 0.00017);
-        const r = baseR * warp;
+        const r = radius(a, level, t);
         const len = major ? 10 : 4;
-        ctx!.strokeStyle = major ? 'rgba(0,232,60,0.48)' : 'rgba(0,232,60,0.22)';
+        ctx!.strokeStyle = major && !centred ? '#ff7646' : ink(major ? .48 : .32);
         ctx!.lineWidth = 1;
         ctx!.beginPath();
         ctx!.moveTo(cx + Math.cos(a) * r * 1.14, cy + Math.sin(a) * r * 0.94);
@@ -142,10 +155,15 @@ import Boot from './Boot.astro';
     function rings(t: number) {
       spokes();
       for (let L = 1; L <= 9; L++) {
-        ctx!.strokeStyle = L <= 3 ? 'rgba(0,232,60,0.52)'
-          : L === 6 || L === 9 ? 'rgba(0,232,60,0.28)' : 'rgba(0,232,60,0.13)';
+        ctx!.strokeStyle = !centred ? ink(L % 3 === 0 ? .93 : .57) : L <= 3 ? ink(0.52)
+          : L === 6 || L === 9 ? ink(0.28) : ink(0.13);
         ctx!.lineWidth = L <= 3 ? 1.2 : 1;
         contour(L, t);
+      }
+      if (!centred) {
+        ctx!.strokeStyle = ink(.26);
+        ctx!.lineWidth = 1;
+        for (let level = 1.5; level < 9; level++) contour(level, t);
       }
       ticks(t);
     }
@@ -166,8 +184,65 @@ import Boot from './Boot.astro';
       ctx!.stroke();
     }
 
+    // A short perturbation of the same plot. Each path settles before the
+    // idle spiral resumes, with its own centre and no connecting jump.
+    function experiment(age: number) {
+      const u = Math.min(1, age / 2100);
+      const ease = (v: number) => {
+        const p = Math.max(0, Math.min(1, v));
+        return p * p * (3 - 2 * p);
+      };
+      const baseX = cx, baseY = cy;
+      const shift = (v: number) => ease((v - .16) * 9) - ease((v - .52) * 9);
+      if (signal === 'shifting') {
+        cx += 112 * SC * shift(u);
+        cy -= 81 * SC * shift(u);
+      }
+      ctx!.save();
+      if (signal === 'scarce') ctx!.globalAlpha = .12 + .88 * ease((u - .18) / .62);
+      rings(age);
+      ctx!.restore();
+      cx = baseX; cy = baseY;
+      const samples = [[-149,86],[-98,-112],[145,67]];
+      if (signal === 'scarce') samples.forEach(([x,y], i) => {
+        const pulse = Math.max(0, (u - i * .24) * 3);
+        ctx!.beginPath(); ctx!.arc(cx+x*SC,cy+y*SC,4,0,2*Math.PI);
+        ctx!.fillStyle = '#ffbd45'; ctx!.fill();
+        if (pulse >= 1) return;
+        ctx!.beginPath(); ctx!.arc(cx+x*SC,cy+y*SC,8+110*pulse*SC,0,2*Math.PI);
+        ctx!.strokeStyle = 'rgba(119,227,208,' + (1-pulse) + ')'; ctx!.stroke();
+      });
+      function point(p: number) {
+        const m = 1 - p;
+        if (signal === 'scarce') {
+          const k = Math.min(2, Math.floor(3*p));
+          const [x,y] = samples[k], [tx,ty] = samples[k+1] ?? [0,0], f = ease(3*p-k);
+          return [x+(tx-x)*f, y+(ty-y)*f];
+        }
+        if (signal === 'shifting') {
+          const follow = shift(p-.17);
+          return [112*follow-190*m*m, -81*follow+124*m*m];
+        }
+        return [m*(172*m+48*Math.sin(p*28)+31*Math.sin(p*122)),
+                m*(-124*m+60*Math.cos(p*31)+32*Math.cos(p*153))];
+      }
+      ctx!.beginPath();
+      for (let k = 0; k <= 110; k++) {
+        const [x,y] = point(u*k/110);
+        ctx!.lineTo(cx+x*SC,cy+y*SC);
+      }
+      ctx!.lineWidth = 1.8; ctx!.strokeStyle = '#ff632b'; ctx!.stroke();
+      const [x,y] = point(u);
+      target(cx+x*SC,cy+y*SC);
+    }
+
     function draw(t: number) {
       ctx!.clearRect(0, 0, W, H);
+      if (signal) {
+        const age = Math.max(0, performance.now()-since);
+        if (age < 2850) { experiment(age); return; }
+        select('');
+      }
       rings(t);
       const period = 15000;
       const ph = (t % period) / period;
@@ -175,11 +250,13 @@ import Boot from './Boot.astro';
       const rad = (1 - ph) * 250 * SC + 6;
       const mx = cx + Math.cos(ang) * rad * 1.18;
       const my = cy + Math.sin(ang) * rad * 0.92;
+      if (ph < lastPhase) trail = [];
+      lastPhase = ph;
       trail.push([mx, my]); if (trail.length > 46) trail.shift();
       for (let k = 1; k < trail.length; k++) {
-        const alpha = (k / trail.length) * 0.55;
+        const alpha = (k / trail.length) * (centred ? .55 : .95);
         ctx!.strokeStyle = 'rgba(255,59,0,' + alpha.toFixed(3) + ')';
-        ctx!.lineWidth = 1.4;
+        ctx!.lineWidth = centred ? 1.4 : 2.5;
         ctx!.beginPath(); ctx!.moveTo(trail[k - 1][0], trail[k - 1][1]); ctx!.lineTo(trail[k][0], trail[k][1]); ctx!.stroke();
       }
       target(mx, my);
@@ -191,55 +268,70 @@ import Boot from './Boot.astro';
       target(cx, cy);
     }
 
-    let raf = 0, start: number | null = null, visible = true;
+    let raf = 0, start: number | null = null;
+    let visible = true, covered = false;
     function loop(ts: number) {
       if (start === null) start = ts;
       draw(ts - start);
       raf = requestAnimationFrame(loop);
     }
-    function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
-    function run() {
-      stop();
-      if (reduce) { staticDraw(); return; }
-      start = null; raf = requestAnimationFrame(loop);
+    function update() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      if (!visible || covered) return;
+      if (reduce.matches) { staticDraw(); return; }
+      start = null;
+      trail = [];
+      raf = requestAnimationFrame(loop);
     }
-    function boot() { resize(); if (visible) run(); else { stop(); staticDraw(); } }
+    function syncMotion() {
+      inputs.forEach(button => { button.disabled = reduce.matches; });
+      if (reduce.matches) select('');
+      update();
+    }
+    reduce.addEventListener('change', syncMotion);
+    syncMotion();
 
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver((entries) => {
-        for (const e of entries) {
-          visible = e.isIntersecting;
-          if (visible) run(); else stop();
-        }
-      }, { threshold: 0 }).observe(cv.parentElement!);
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        update();
+      }).observe(cv.parentElement!);
+      // A pinned profile still intersects the viewport underneath the console.
+      const consolePanel = document.querySelector('.magi-panel');
+      if (!centred && consolePanel) {
+        new IntersectionObserver(([entry]) => {
+          covered = entry.intersectionRatio >= .995;
+          update();
+        }, { threshold: .995 }).observe(consolePanel);
+      }
     }
 
-    let rt: number;
-    window.addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(boot, 150); });
-    boot();
+    new ResizeObserver(() => { resize(); update(); }).observe(cv.parentElement!);
   }
   document.querySelectorAll<HTMLCanvasElement>('canvas.field').forEach(initField);
 
-  // One gesture, one panel.
-  //
-  // CSS scroll-snap alone is not a page turn: it only settles once a gesture
-  // has ENDED, so a drag tracks the finger the whole way down and a short one
-  // rubber-bands back. Measured on the shipped build — a 40% push returns to
-  // 0, a 65% push lands on the console. Correct behaviour, but what it feels
-  // like in the hand is scrolling that argues with you.
-  //
-  // So the gesture itself becomes the trigger: hold the page still, and on
-  // release move a whole panel. Snap stays in the stylesheet as the backstop
-  // for keyboard, hash links and anyone whose JS never arrives.
+  // Pin the profile only when both panels fit. Short screens, zoomed text
+  // and compact layouts keep native scrolling through the full content.
   function initPager() {
     if (!document.documentElement.classList.contains('home')) return;
     const panels = Array.from(document.querySelectorAll<HTMLElement>('.intro-panel, .magi-panel'));
     if (panels.length < 2) return;
 
-    // Same threshold the stylesheet uses to turn panels on at all. Below it
-    // the panels are ordinary blocks, and taking the scroll away from someone
-    // on a short screen would strand them mid-page.
-    const paged = matchMedia('(min-height: 700px)');
+    const paged = matchMedia('(min-height: 700px) and (prefers-reduced-motion: no-preference)');
+    function syncPaging() {
+      const fits = paged.matches && panels.every(p => p.offsetHeight <= innerHeight + 1);
+      document.documentElement.classList.toggle('paged', fits);
+    }
+    const observer = new ResizeObserver(syncPaging);
+    panels.forEach(p => observer.observe(p));
+    paged.addEventListener('change', syncPaging);
+    window.addEventListener('resize', syncPaging);
+    const canPage = () => document.documentElement.classList.contains('paged');
+    // Reverse tabbing from the console can focus a control covered by it.
+    panels[0].addEventListener('focusin', () => {
+      if (canPage() && window.scrollY > 0) window.scrollTo({ top: 0 });
+    });
     let index = 0;
     let locked = false;
 
@@ -280,7 +372,7 @@ import Boot from './Boot.astro';
     }, { passive: true });
 
     window.addEventListener('wheel', (e) => {
-      if (!paged.matches || locked || Math.abs(e.deltaY) < 4) return;
+      if (e.ctrlKey || !canPage() || locked || Math.abs(e.deltaY) < 4) return;
       e.preventDefault();
       go(index + (e.deltaY > 0 ? 1 : -1));
     }, { passive: false });
@@ -294,13 +386,13 @@ import Boot from './Boot.astro';
 
     window.addEventListener('touchmove', (e) => {
       // Hold the page still, so the gesture reads as a swipe and not a drag.
-      if (tracking && paged.matches && e.cancelable) e.preventDefault();
+      if (tracking && e.touches.length === 1 && canPage() && e.cancelable) e.preventDefault();
     }, { passive: false });
 
     window.addEventListener('touchend', (e) => {
       if (!tracking) return;
       tracking = false;
-      if (!paged.matches || locked) return;
+      if (!canPage() || locked) return;
       const dy = startY - e.changedTouches[0].clientY;
       // Short enough that a flick counts, long enough that a tap never does.
       if (Math.abs(dy) > 36) go(index + (dy > 0 ? 1 : -1));

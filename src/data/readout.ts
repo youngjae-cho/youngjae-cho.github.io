@@ -1,20 +1,5 @@
-// The profile the console reads on the way up.
-//
-// Every line is DERIVED, never written here. The boot streams a few dozen rows
-// past too fast to read, and the one thing that makes that honest rather than
-// decorative is that all of it is true — so it is generated from the same files
-// the pages render from. Change a venue in publications.ts and the boot changes
-// with it; there is no second copy to drift.
-//
-// It answers three questions and stops: where he studied, what he researched,
-// what he works with. Employment, per-project metrics and the channel came out
-// — the boot is an index, not a second copy of the site.
-//
-// One row in each of the three sections is marked `lock`, and the stream holds
-// on it long enough to read: the degree, the throughline the led papers
-// share, and the serving stack. They are chosen against the panel underneath —
-// it already carries ICML/AAAI and the research profile, and a boot that repeats
-// the page it is covering is worth nothing.
+// The three brief background readouts in the opening animation share their
+// data with the CV and publications pages. A lock marks a highlighted row.
 import { basics, education, skills } from './cv';
 import { publications, inProgress } from './publications';
 
@@ -23,11 +8,7 @@ export type LineKind = 'head' | 'row' | 'lock';
 export interface Line {
   k: LineKind;
   t: string;
-  /** Whether the tape STOPS here, which is separate from whether the line is
-   *  highlighted. The education answer is two degrees, so both are marked — but
-   *  they sit two rows apart, and parking on each in turn would be two holds
-   *  with no run between them: one hold that stutters. Park on the first; the
-   *  second is in the window anyway. */
+  /** Centre a frame here. Only the first of the two degrees needs a frame. */
   park?: boolean;
 }
 
@@ -45,8 +26,7 @@ const plain = (s: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** The window is a fixed width of monospace; anything longer would wrap and
- *  break the line grid the tape steps through. */
+// Keep the two side columns to a predictable width.
 const clip = (s: string, n = 58) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 const up = (s: string) => plain(s).toUpperCase();
 
@@ -83,15 +63,9 @@ function build(): Line[] {
 
   L.push(head('RECORD / EDUCATION'));
   education.forEach((e, i) => {
-    // Abbreviated so the whole line survives the clip: this is a lock, and a
-    // line the tape parks on for a third of a second has to be readable to its
-    // last character.
     const deg = up(e.degree).replace('ENGINEERING', 'ENG.').replace(', ', ' ');
-    // Narrow column and years only. At the default width the line ran past the
-    // clip and the lock lost its dates — the exact half of the fact that makes
-    // it worth parking on.
     const line = col(up(e.org), `${deg}  ${e.start.slice(0, 4)}-${e.end.slice(0, 4)}`, 8);
-    // Both degrees are the answer, so both are marked; only the first is a stop.
+    // Both degrees are the answer, so both are marked; only the first anchors a frame.
     L.push(lock(line, i === 0));
     if (e.note) L.push(row(col('', up(e.note), 8)));
   });
@@ -125,9 +99,6 @@ function build(): Line[] {
 }
 
 export const readout: Line[] = build();
-/** Indices the tape parks on. Computed, not hand-numbered — inserting a line
- *  anywhere above a lock would otherwise silently park the tape on the wrong
- *  row, and nothing about the finished animation would look wrong. */
 export const lockIndices: number[] = readout
   .map((l, i) => (l.park ? i : -1))
   .filter((i) => i >= 0);
