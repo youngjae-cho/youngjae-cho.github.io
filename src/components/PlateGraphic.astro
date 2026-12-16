@@ -1,8 +1,11 @@
 ---
 // Four illustrations share a projection, scope grid and short signal pulse.
 // Every frame is complete at rest, even when animations are disabled.
-interface Props { section: 'engineering' | 'product' | 'publications' | 'core' }
-const { section } = Astro.props;
+interface Props { section: 'engineering' | 'product' | 'publications' | 'core'; preview?: boolean }
+const { section, preview = false } = Astro.props;
+// All three miniature diagrams share one document. Keep their SVG references local.
+const id = (name: string) => preview ? section + '-' + name : name;
+const divisions = preview ? 10 : 22;
 const stamp = {engineering:'技術', publications:'研究', product:'製品', core:'音楽'}[section];
 const seq = (n: number) => Array.from({length:n}, (_, i) => i);
 const plane = (y: number) => 'matrix(1 .5 -1 .5 0 ' + y + ')';
@@ -18,23 +21,23 @@ const curve = (i: number) => surface(-.54 + .67*i/20+.13*Math.sin(i*.9)*(1-i/20)
 ---
 <svg class="plate-art" viewBox="0 0 460 254" fill="none" aria-hidden="true">
   <defs>
-    <pattern id="scope-grid" width="26" height="26" patternUnits="userSpaceOnUse">
+    <pattern id={id('scope-grid')} width="26" height="26" patternUnits="userSpaceOnUse">
       <path d="M0 26V0H26" stroke="currentColor" opacity=".12"/>
       <path d="M0 3V0H3" stroke="currentColor" opacity=".56"/>
     </pattern>
-    <radialGradient id="scope-fade"><stop offset=".25" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
-    <mask id="grid-fade"><rect width="460" height="254" fill="url(#scope-fade)"/></mask>
-    <path id="trace" d="M0 0H61L84 23H148M0 7H57L80 30H134M11 14H52L75 37H122"/>
-    <path id="registration" d="M-5 0H5M0 -5V5"/>
+    <radialGradient id={id('scope-fade')}><stop offset=".25" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id={id('grid-fade')}><rect width="460" height="254" fill={'url(#' + id('scope-fade') + ')'}/></mask>
+    <path id={id('trace')} d="M0 0H61L84 23H148M0 7H57L80 30H134M11 14H52L75 37H122"/>
+    <path id={id('registration')} d="M-5 0H5M0 -5V5"/>
   </defs>
-  <rect width="460" height="254" fill="url(#scope-grid)" mask="url(#grid-fade)"/>
+  <rect width="460" height="254" fill={'url(#' + id('scope-grid') + ')'} mask={'url(#' + id('grid-fade') + ')'}/>
   <g stroke="currentColor" transform="translate(226 126)" stroke-linejoin="round">
     <g opacity=".58">
       <path d="M-200 0H209M0 -110V113" stroke-dasharray="2 6"/>
       {[1,-1].map(s => (
         <g transform={'scale('+s+' '+s+')'}>
-          <use href="#registration" x="-185" y="-89"/>
-          <use href="#registration" x="183" y="-89"/>
+          <use href={'#' + id('registration')} x="-185" y="-89"/>
+          <use href={'#' + id('registration')} x="183" y="-89"/>
           <path d="M-202 -30V30M-205 0H-194" />
           {seq(9).map(i=><path d={'M-202 '+(i*6-24)+'h4'}/>)}
         </g>
@@ -43,8 +46,8 @@ const curve = (i: number) => surface(-.54 + .67*i/20+.13*Math.sin(i*.9)*(1-i/20)
     {section === 'engineering' && (
       <>
         <g opacity=".72" class="wire">
-          <use href="#trace" transform="translate(-206 -26)" />
-          <use href="#trace" transform="translate(206 24) rotate(180)" />
+          <use href={'#' + id('trace')} transform="translate(-206 -26)" />
+          <use href={'#' + id('trace')} transform="translate(206 24) rotate(180)" />
           <path d="M-61 72H-108L-131 95H-186M-55 80H-107L-128 101H-159M56 -70H100L132 -102H156"/>
           <circle cx="-186" cy="95" r="3"/><circle cx="-159" cy="101" r="2"/><circle cx="156" cy="-102" r="3"/>
         </g>
@@ -78,12 +81,12 @@ const curve = (i: number) => surface(-.54 + .67*i/20+.13*Math.sin(i*.9)*(1-i/20)
     {section === 'publications' && (
       <>
         <path d="M-168 5L0 90L168 5M-168 12L0 97L168 12" class="wire"/>
-        {seq(23).map(i=>(
-          <polyline points={seq(23).map(j=>surface(j/11-1,i/11-1)).join(' ')}
+        {seq(divisions + 1).map(i=>(
+          <polyline points={seq(divisions + 1).map(j=>surface(2*j/divisions-1,2*i/divisions-1)).join(' ')}
             stroke-opacity=".83" fill="var(--plate-dark)" fill-opacity=".55"/>
         ))}
-        {seq(23).map(i=>(
-          <polyline points={seq(23).map(j=>surface(i/11-1,j/11-1)).join(' ')} stroke-opacity=".64"/>
+        {seq(divisions + 1).map(i=>(
+          <polyline points={seq(divisions + 1).map(j=>surface(2*i/divisions-1,2*j/divisions-1)).join(' ')} stroke-opacity=".64"/>
         ))}
         <polyline points={seq(21).map(curve).join(' ')} class="wire" stroke-width="2.5"/>
         <polyline points={seq(21).map(curve).join(' ')} class="circuit"/>
@@ -127,10 +130,10 @@ const curve = (i: number) => surface(-.54 + .67*i/20+.13*Math.sin(i*.9)*(1-i/20)
       </>
     )}
   </g>
-  <g class="seal" transform={section === 'core' ? 'translate(40 42)' : 'translate(375 42)'}>
+  {!preview && <g class="seal" transform={section === 'core' ? 'translate(40 42)' : 'translate(375 42)'}>
     <path d="M-3 0H59V38H-3Z" fill="var(--plate-dark)" stroke="currentColor" stroke-width="2"/>
     <text x="28" y="29" font-size="28" fill="currentColor" lang="ja" text-anchor="middle" font-weight="900" font-family="var(--jp)">{stamp}</text>
-  </g>
+  </g>}
 </svg>
 
 <style>

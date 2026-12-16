@@ -13,7 +13,7 @@ interface Props {
   entries?: { key: string; label: string }[];
 }
 const { section, title, count, description, entries } = Astro.props;
-const node = nodes.find(n => n.href === '/' + section);
+const node = nodes.find(n => n.section === section);
 ---
 <Base title={title + ' — Youngjae Cho'} active={section} pageClass={'report ' + section} description={description}>
   <main class="wrap">

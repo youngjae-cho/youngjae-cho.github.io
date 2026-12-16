@@ -41,12 +41,12 @@
 .cell-state span{background:var(--ready)}
 /* The black inset cuts the coloured bezel away from the face. */
 .plate{
-  --face:var(--ready);--rim:var(--signal);position:absolute;height:40.77%;
+  --face:var(--ready);--rim:var(--signal);position:absolute;height:40.77%;clip-path:var(--shape);
   color:var(--paper);width:40%;user-select:none;-webkit-user-select:none;
 }
-.p-top{top:1.54%;left:30%;clip-path:polygon(0 0,100% 0,100% 65%,81.5% 100%,18.5% 100%,0 65%)}
-.p-left{top:52%;left:1%;width:44%;clip-path:polygon(0 0,70% 0,100% 53%,100% 100%,0 100%)}
-.p-right{top:52%;right:1%;width:44%;clip-path:polygon(30% 0,100% 0,100% 100%,0 100%,0 53%)}
+.p-top{top:1.54%;left:30%;--shape:polygon(0 0,100% 0,100% 65%,81.5% 100%,18.5% 100%,0 65%)}
+.p-left{top:52%;left:1%;width:44%;--shape:polygon(0 0,70% 0,100% 53%,100% 100%,0 100%)}
+.p-right{top:52%;right:1%;width:44%;--shape:polygon(30% 0,100% 0,100% 100%,0 100%,0 53%)}
 .p-frame{fill:var(--face);stroke:var(--rim)}
 .p-frame path:first-child{stroke:var(--paper)}
 .p-frame path:nth-child(2){fill:none;stroke:var(--paper)}
@@ -87,23 +87,69 @@
 .plate:focus-visible .p-id{text-decoration:underline}
 .magi-core:is(:hover,:focus-visible){color:var(--gold)}
 .magi[data-voting]{pointer-events:none}
-.plate[data-vote] .p-vote{display:flex}
-.plate[data-vote] .p-fn{display:none}
-.plate[data-vote=pending]{--face:var(--signal)}
-.plate[data-vote=yes]{--face:#70fa87;--rim:#70fa87}
-.magi[data-voting] .cell-state{color:var(--gold)}
-.magi[data-voting] .cell-state span{background:var(--gold)}
+/* Keep the destination readable through the vote. The other machines
+   acknowledge it in place, with their own status strips. */
+.plate[data-vote]:not([data-selected]) .p-vote{display:flex}
+.plate[data-vote]:not([data-selected]) .p-fn{display:none}
+.plate[data-vote=pending]{--face:#183334;--rim:#63bcb0;color:var(--ready)}
+.plate[data-vote=pending] .p-vote{color:var(--ready)}
+.plate[data-vote=yes]{--face:var(--ready);--rim:#acfff0}
+.plate[data-selected]{--face:#ffb434;--rim:#ffeb98;color:var(--paper)}
+.magi[data-voting]:not([data-linked]) .cell-state{color:var(--gold)}
+.magi[data-voting]:not([data-linked]) .cell-state span{background:var(--gold)}
+.magi[data-linked] .plate:not([data-selected]){--face:#142f30;--rim:#52ac9c;color:var(--ready)}
+.magi[data-linked] .p-vote{color:var(--ready)}
+.magi[data-linked] .magi-core{color:var(--ready)}
+.magi[data-linked] .magi-flux{stroke:var(--ready)}
+.magi[data-linked] .cell-action{color:var(--ready)}
+.magi[data-linked] .cell-action span{background:var(--ready)}
+
+/* The aperture sits entirely inside the plate. Two illuminated edges
+   separate to reveal the same diagram that heads the incoming page. */
+.p-screen{
+  display:none;position:absolute;inset:max(2px,.42cqw);z-index:2;
+  clip-path:var(--shape);--signal:var(--ready);--accent:#ff8a46;
+  background:#071015;color:var(--ready);overflow:hidden;
+  mask:linear-gradient(#000 0 0) center / 100% 100% no-repeat;
+}
+.magi[data-linked] [data-selected] .p-screen{display:block}
+.p-screen svg.plate-art{position:absolute;width:100%;height:72%;top:2%;left:0;stroke-width:1.8}
+.p-left .p-screen > *{transform:translateX(-4%)}
+.p-right .p-screen > *{transform:translateX(4%)}
+.p-screen span{
+  position:absolute;inset:auto 0 5%;display:flex;align-items:center;justify-content:center;gap:1.1cqw;
+  font:800 3.5cqw/1 var(--display);letter-spacing:.045em;
+}
+.p-screen span::before,.p-screen span::after{
+  content:"";width:3.8cqw;height:.9cqw;
+  background:repeating-linear-gradient(-55deg,var(--accent) 0 .42cqw,transparent .42cqw .74cqw);
+}
+.p-screen::before,.p-screen::after{
+  content:"";position:absolute;z-index:1;inset-inline:0;height:50%;opacity:0;
+  --edge:max(2px,.36cqw);
+}
+.p-screen::before{bottom:50%;box-shadow:0 var(--edge) #fff1a8;transform:translateY(-100%)}
+.p-screen::after{top:50%;box-shadow:0 calc(-1 * var(--edge)) #fff1a8;transform:translateY(100%)}
 @media (prefers-reduced-motion:no-preference){
   .magi:has(.plate:is(:hover,:focus-visible)) .magi-flux,
   .magi[data-voting] .magi-flux{animation:bus-pulse 1s linear infinite}
   .magi[data-voting] .magi-flux{animation-duration:.36s}
   .magi:not([data-voting]) .plate:is(:hover,:focus-visible) .p-fn i{animation:request .48s steps(3) infinite alternate}
-  .plate[data-vote=yes] .p-vote{animation:respond .10s steps(2) both}
+  .plate[data-vote] .p-frame{transition:fill .12s,stroke .12s}
+  .plate[data-vote=yes] .p-vote{animation:respond .12s steps(5) both}
+  .magi[data-linked] .p-screen{animation:scan-window var(--scan) cubic-bezier(.3,0,.2,1) backwards}
+  .magi[data-linked] .p-screen::before,.magi[data-linked] .p-screen::after{
+    animation:open-channel var(--scan) cubic-bezier(.3,0,.2,1) backwards;
+  }
+  .magi[data-linked] .p-screen .circuit{animation-duration:.55s;animation-delay:0s}
+  .magi[data-linked] .p-screen .art-stack{animation-duration:.3s}
   .magi-core:is(:hover,:focus-visible) svg{animation:field-echo .8s steps(9) infinite}
 }
 @keyframes request{to{transform:translateX(.62cqw)}}
 @keyframes bus-pulse{to{stroke-dashoffset:-670}}
-@keyframes respond{from{transform:scale(1.27)}to{transform:scale(1)}}
+@keyframes respond{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes scan-window{from{mask-size:100% 0}}
+@keyframes open-channel{from{transform:translateY(0);opacity:1}80%{opacity:1}to{opacity:0}}
 @keyframes field-echo{to{transform:scale(1.14);stroke-opacity:.15}}
 @container (max-width:590px){
   .magi-tri{aspect-ratio:1000/670}
@@ -112,6 +158,7 @@
   .magi .magi-clock{letter-spacing:0}
   .p-fn,.p-vote{font-size:3.85cqw;letter-spacing:.035em;line-height:1.25}
   .p-fn i{font-size:3cqw}
+  .p-screen span{font-size:4.35cqw}
   .p-id{font-size:6.9cqw}
   .magi-cell b{font-size:9cqw}
   .magi-cell span{font-family:var(--display);font-size:2.65cqw;letter-spacing:.015em}
@@ -120,19 +167,7 @@
   .p-frame path:last-child{stroke-width:6}
 }
 @container(max-width:380px){.magi .magi-word{letter-spacing:0}.magi .magi-bar{font-size:.57rem}}
-.magi-cut{
-  position:fixed;inset:0;z-index:950;background:var(--paper);display:none;place-content:center;
-  color:var(--alert);text-align:center;
-}
-.magi-cut[data-run]{display:grid}
-.mc-verdict{transform:rotate(var(--skew));animation:ratify .24s steps(1,end) both}
-.mc-verdict b{
-  display:block;font:800 min(30vw,34vh)/1 var(--jp);border:.055em solid;
-  padding:.04em .09em .09em;letter-spacing:.02em;
-}
-.mc-verdict span{display:block;margin-top:.6em;font:700 min(4vw,4vh)/1.2 var(--mono);letter-spacing:.14em}
-@keyframes ratify{0%{scale:1.26}15%{scale:1.06}33%,100%{scale:1}}
-@media(prefers-reduced-motion:reduce){.magi-cut[data-run],.at-cut[data-run]{display:none}}
+@media(prefers-reduced-motion:reduce){.at-cut[data-run]{display:none}}
 
 /* The centre link retains the separate A.T. field transition. */
 .at-cut{position:fixed;inset:0;z-index:950;pointer-events:none;visibility:hidden}
@@ -227,12 +262,6 @@
   font-family:var(--mono);display:flex;flex-direction:column;align-items:center;gap:14px;
   white-space:nowrap;opacity:0;
 }
-/* Lives here because this is now its only consumer. It was defined over in the
-   .magi-cut block and got deleted with the markup it belonged to, while this
-   line kept referring to it — so the field cut lost its label AND its 中和
-   stamp, which sits inside the readout and was being hidden by the parent's
-   opacity:0 despite running its own animation perfectly. A dangling
-   @keyframes reference is silent: the animation simply does not apply. */
 @keyframes mc-show{0%,5%{opacity:0}6%,78%{opacity:1}79%,100%{opacity:0}}
 .at-cut[data-run] .at-readout{animation:mc-show .82s steps(1,end) forwards}
 /* Each line carries its own black rather than the readout carrying one big

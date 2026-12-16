@@ -10,9 +10,7 @@
   font-family:'Shippori Mincho B1';
   font-style:normal;
   font-weight:800;
-  /* block, not swap: this face exists to stop 可決 rendering as a gothic, and
-     a swap would show precisely that for a beat. The cut is behind a click and
-     the file is 1.5KB, so it is never the thing being waited on. */
+  /* The small Mincho subset is used by the A.T. field readout. */
   font-display:block;
   src:url('/fonts/shippori-mincho-b1-800-jp.woff2') format('woff2');
   unicode-range:U+53EF,U+6C7A,U+4E2D,U+548C;
@@ -43,17 +41,12 @@
   --gold:#ffb000;         /* award / emphasis */
   --nominal:#00e83c;      /* structural green — grids, lines, OK states */
   --nominal-dim:rgba(0,232,60,.34);
-  --alert:#ff1d0d;
   --punch:#000000;        /* text punched out of a filled plate */
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Roboto,sans-serif;
   --mono:'Azeret Mono',ui-monospace,"SF Mono",SFMono-Regular,Menlo,Monaco,"Cascadia Code","Roboto Mono",monospace;
   --display:'Barlow Condensed','Arial Narrow',var(--sans);
   --readout:#bcc8b6;       /* quiet phosphor tint for prose on the console */
-  /* The stamp's face, applied at exactly one site. Kept as a token rather than
-     inlined so the fallback chain is stated once: if the 1.5KB file never
-     arrives, 可決 lands on the platform gothic, which is where it is today. */
   --jp:'Shippori Mincho B1',"Hiragino Mincho ProN","Yu Mincho",serif;
-  --skew:-9deg;           /* the reference's plate rake */
   --maxw:1120px;
   --nav-h:60px;
 }
