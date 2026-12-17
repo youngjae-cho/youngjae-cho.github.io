@@ -38,9 +38,8 @@ export const publications: Pub[] = [
     title: 'Beyond Scalar IoU: Structured Verification from Rollout Groups for Video Temporal Grounding',
     acronym: 'SUTURE',
     authors: '**Youngjae Cho**, Won Young Jhoo, Jongsuk Kim',
-    venue: 'arXiv 2026',
-    status: 'Preprint',
-    venueAlt: true,
+    venue: 'ICLR 2027',
+    status: 'Accepted',
     date: '2026-10',
     role: 'First author',
     roleFirst: true,
@@ -148,19 +147,16 @@ export const publications: Pub[] = [
   },
 ];
 
-// The academic CV leads with the three main-conference papers, then SUTURE.
-// Both HTML and PDF consume these arrays; presentation order is independent
-// of the preprint's original posting date and does not change its status.
-const selectedKeys = ['gapo', 'app', 'saal', 'suture'];
-export const selectedPublications = selectedKeys.map((key) => {
-  const pub = publications.find((p) => p.key === key);
-  if (!pub) throw new Error(`Missing selected publication: ${key}`);
-  return pub;
-});
-export const additionalPublications = publications
-  .filter((p) => !selectedKeys.includes(p.key) && p.roleFirst)
-  .sort((a, b) => b.date.localeCompare(a.date));
-export const academicPublications = [...selectedPublications, ...additionalPublications];
+// Led papers for the publications page and both CVs (HTML and PDF), newest
+// first by date; the defect-generation preprint is always listed last.
+const pinnedLast = 'defect';
+export const academicPublications = publications
+  .filter((p) => p.roleFirst)
+  .sort(
+    (a, b) =>
+      Number(a.key === pinnedLast) - Number(b.key === pinnedLast) ||
+      b.date.localeCompare(a.date),
+  );
 
 /** Work under way with no result to report yet — the topic and the question,
  *  nothing else. The redaction on the page is literal, not a flourish standing
