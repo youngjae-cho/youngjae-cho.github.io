@@ -12,7 +12,7 @@ export const basics = {
     'I design learning methods for noisy, scarce, and shifting supervision — and ship them to production.',
   // Longer form, for the resume header.
   summaryLong:
-    'ML Research Engineer working on robust learning under imperfect supervision — seven papers, five first- or co-first-author, including GAPO accepted to NeurIPS 2026, work published at ICML 2023 and AAAI 2024, and SUTURE on video temporal grounding. Currently on RL post-training for MLLMs at Pyler, alongside the LLM/VLM auto-labeling system I own there.',
+    'ML Research Engineer working on robust learning under imperfect supervision — seven papers, five first- or co-first-author, including SUTURE accepted to ICLR 2027 and GAPO accepted to NeurIPS 2026, with work published at ICML 2023 and AAAI 2024. Currently on RL post-training for MLLMs at Pyler, alongside the LLM/VLM auto-labeling system I own there.',
   researchInterests: 'I study robust and data-efficient learning from imperfect supervision: preference optimization, active learning, Bayesian adaptation, and reinforcement learning.',
   resume: '/resume',
   links: {
@@ -41,7 +41,7 @@ export const work: Job[] = [
     start: '2025.10',
     end: 'present',
     researchHighlights: [
-      'Research on preference optimization and reinforcement learning for video temporal grounding.',
+      'Research on preference optimization and reinforcement learning for video temporal grounding (SUTURE, accepted to ICLR 2027).',
       'Multimodal model post-training and LLM/VLM-based content-safety supervision.',
     ],
     highlights: [
